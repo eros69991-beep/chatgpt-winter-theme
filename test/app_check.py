@@ -57,10 +57,16 @@ with sync_playwright() as p:
             q=g.evaluate(BOX,'[data-composer-surface-variant]');r=g.evaluate(BOX,'[data-composer-utility-rail]') or q;X=int(q[0]);Y=int(r[3]);corner=a[Y-4:Y-1,X+1:X+4].mean((0,1));inside=a[Y-22:Y-18,X+8:X+12].mean((0,1));ck(np.abs(corner-inside).max()>6,f'{th} {kind}-{page}：输入框左下角是方的')
     # —— 换页面时逐帧看：欢迎语、输入框、房间、消息都要一次到位，不能先画错再跳 ——
     g.evaluate("()=>{const R=q=>{const e=[...document.querySelectorAll(q)].find(e=>e.offsetWidth);if(!e)return'';const b=e.getBoundingClientRect();return[b.x,b.y,b.width].map(Math.round).join()};window.rec=async f=>{const o=[];f();for(let i=0;i<50;i++){await new Promise(requestAnimationFrame);o.push([R('[class*=GreetingRegion] .inline-block'),R('[data-composer-surface-variant]'),R('.st-room'),R('[data-user-message-bubble]'),__xm.w.at,document.querySelectorAll('.xm-cap').length])}return o}}")
+    # 真窗口发第一句时，消息先放在一个临时的列里，过一会儿才换成正式的列
+    PEND="()=>rec(()=>{mock.set({page:'chat',turns:1,busy:true,id:'m',pending:true});setTimeout(()=>mock.set({pending:false}),300)})"
     for kind in('work','chat'):
         for W in(1408,1920,1000):
             g.set_viewport_size({'width':W,'height':798});mock({'kind':kind,'page':'chat','busy':False,'turns':2,'id':'a'});g.evaluate("()=>{__xm.w.want='window'}");w(900)
-            for name,js in(('聊天→新聊天',"()=>rec(()=>mock.set({page:'home'}))"),('发第一句',"()=>rec(()=>mock.set({page:'chat',turns:1,busy:true,id:'n'}))"),('中间空一下',"()=>rec(()=>{mock.set({page:'other'});setTimeout(()=>mock.set({page:'home',busy:false}),120)})")):
+            for name,js in(('聊天→新聊天',"()=>rec(()=>mock.set({page:'home'}))"),('发第一句',"()=>rec(()=>mock.set({page:'chat',turns:1,busy:true,id:'n'}))"),*((('发第一句，先放临时列',PEND),('刚打开就发第一句',PEND)) if kind=='work' else ()),('中间空一下',"()=>rec(()=>{mock.set({page:'other'});setTimeout(()=>mock.set({page:'home',busy:false}),120)})")):
+                if js==PEND:
+                    mock({'page':'home','busy':False})
+                    if name.startswith('刚打开'):start(NOMEM)   # 还没见过正式的列，位置没量过
+                    w(900)
                 fr=g.evaluate(js)
                 for k,what in enumerate(('欢迎语','输入框','房间','消息','她','积雪')):
                     v=[f[k] for f in fr if f[k] not in('',0)];ck(len(set(map(str,v)))<=1,f'{kind} {W} {name}：{what}跳了 {list(dict.fromkeys(map(str,v)))[:4]}')

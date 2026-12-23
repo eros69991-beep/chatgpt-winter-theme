@@ -53,8 +53,8 @@ html[data-xm] [data-app-shell-header-slot=start] button,html[data-xm] aside nav>
 html[data-xm] aside :is(h2,h2 *,h2~* button,[data-sidebar-list-empty]){color:var(--dim)!important;opacity:1!important}
 html[data-xm] aside section.rounded-2xl{background:var(--panel2)!important}
 .xm-drag{display:block;padding:0 14px 8px;pointer-events:none}.xm-drag .xm-dragon{display:block;width:100%;height:auto;margin:0;overflow:visible}
-/* 聊天：靠左一列，一句一个气泡 */
-html[data-xm] [data-thread-find-target=conversation]{--thread-content-max-width:var(--xm-tw)!important;width:var(--xm-tw)!important;max-width:none!important;margin-left:var(--xm-dx,0px)!important;margin-right:0!important;align-self:flex-start!important}
+/* 聊天：靠左一列，一句一个气泡。后一个是发第一句时临时的列，和 page.js 里的 conversation 要一样 */
+html[data-xm] :is([data-thread-find-target=conversation],[data-thread-user-message-navigation-content=true]>:has(>[data-turn-transcript])){--thread-content-max-width:var(--xm-tw)!important;width:var(--xm-tw)!important;max-width:none!important;margin-left:var(--xm-dx,0px)!important;margin-right:0!important;align-self:flex-start!important}
 html[data-xm] [data-virtualized-turn],html[data-xm] [data-chatgpt-conversation-turn],html[data-xm] [data-turn-key]{width:100%!important;max-width:none!important;margin-inline:0!important;padding-inline:0!important}
 html[data-xm] :is([data-turn-key] [data-content-search-unit-key]:not([data-local-conversation-user-anchor],:has([data-user-message-bubble])),[data-chatgpt-assistant-response]:not([hidden])){background:var(--panel2);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:9px 14px 5px}
 html[data-xm] [data-content-search-unit-key]{color:var(--ink)}
