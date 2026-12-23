@@ -33,6 +33,10 @@ for t in('day','night'):
     s=PACK['fire'];room=im('room-'+t)[s['y']:][:s['h'],s['x']:][:,:s['w'],:3];F=[c[...,:3] for c in cells('fire-'+t,s)]
     st=[np.abs(p-q).mean() for p,q in zip(F,F[1:]+F[:1])];ck(st[-1]<=max(st[:-1])*1.2,f'{t}：炉火接头会跳')
     for i,f in enumerate(F):ck(np.abs(f-room)[8:20,8:-8].mean()<7 and np.abs(f-room)[125:-8,8:-8].mean()<7,f'{t} 第{i}格：壁炉沿或柴架在动')
+# 晚上脸上的光：和白天比，眉心和下巴要暗得一样多。下巴反而亮，就是从下往上打光，显得阴郁
+for nm,b1,b2 in(('table',(270,340,60,22),(270,446,60,16)),('lean',(282,395,80,22),(282,489,80,17))):
+    lit=lambda t,b:float(np.median(over(im(f'{nm}-{t}'))[b[1]:b[1]+b[3],b[0]:b[0]+b[2]]@np.float32([.2126,.7152,.0722])))
+    up,dn=lit('night',b1)/lit('day',b1),lit('night',b2)/lit('day',b2);ck(abs(dn/up-1)<.05,f'{nm} 晚上：脸上下不匀，下巴比眉心亮 {dn/up-1:+.0%}');ck(up>.85,f'{nm} 晚上：脸太暗，只有白天的 {up:.0%}')
 # —— 页面 ——
 GET='''n=>{const c=document.querySelector(`.st-loop[data-loop=${n}]`);return{hidden:c.hidden,d:c.toDataURL('image/png')}}'''
 def grab(g,k):r=g.evaluate(GET,k);return r['hidden'],np.array(Image.open(io.BytesIO(base64.b64decode(r['d'].split(',')[1]))).convert('RGBA')).astype(np.float32)
