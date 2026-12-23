@@ -121,6 +121,16 @@ with sync_playwright() as p:
     if not Q:
         g.evaluate("()=>{document.hasFocus=()=>false;mock.set({kind:'work',page:'chat',busy:false,ask:false,ended:'done',turns:1,id:'a'})}");start("{lastDay:'昨天',lastVisit:0}");w(1500);ck(st()['at']=='window','窗口还藏着，她就过来了')
         g.evaluate("()=>{delete document.hasFocus}");w(1500);ck(st()['at']=='table','今天第一次把窗口叫出来，她没过来');start(NOMEM);w(600)
+    # —— 回复的气泡：短句收紧，代码和表格撑满，图标在气泡下面，不多占一块 ——
+    BUB="()=>{const q=s=>[...document.querySelectorAll(s)].pop(),r=q('[data-chatgpt-assistant-response],[data-turn-key] [data-content-search-unit-key]:not([data-local-conversation-user-anchor])'),t=document.createRange();t.setStart(r,0);t.setEndBefore(r.querySelector('.acts'));const b=r.getBoundingClientRect(),x=t.getBoundingClientRect(),i=r.querySelector('.acts .in').getBoundingClientRect(),f=getComputedStyle(r,'::before');return{w:b.width,col:document.querySelector('.col').getBoundingClientRect().width,end:b.bottom-parseFloat(f.bottom),text:x.bottom,right:x.right-b.x,icon:i.top,low:i.bottom,box:b.bottom}}"
+    for kind in('work','chat'):
+        for say in('short','code','table','long'):
+            mock({'kind':kind,'page':'chat','busy':False,'turns':2,'id':'a','say':say});w(300);z=g.evaluate(BUB);t=f'{kind} {say}'
+            ck(z['w']<z['col']*.6 if say=='short' else abs(z['w']-z['col'])<2,f'{t}：气泡宽 {z}')
+            ck(4<=z['end']-z['text']<=16,f'{t}：文字下面留白不对 {z}')
+            ck(z['icon']>=z['end']+4 and z['low']<=z['box']+1,f'{t}：图标没在气泡下面 {z}')
+            if shot and say in('short','code'):g.screenshot(path=f'{shot}/bubble-{kind}-{say}.png')
+    mock({'say':'long'})
     # —— 三个开关：点水晶球打开，每个都管用，记得住，关掉主题后还打得开 ——
     if not Q:
         g.set_viewport_size({'width':1408,'height':798});g.evaluate("()=>{mock.theme('light');mock.side(true);mock.right(false);mock.set({kind:'work',page:'chat',busy:false,ask:false,ended:'done',turns:1,id:'a'})}");start(NOMEM);w(1500)

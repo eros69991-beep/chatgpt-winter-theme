@@ -66,6 +66,10 @@ const ELEMENTS = {
   finalReply: { label: '正式回复', find: '[data-final-response],[data-local-conversation-final-assistant]' },
   notice: { label: '出错时的提示卡片', find: 'aside,[role=alert]' },
   chatReply: { label: '“聊天”里的回复', find: '[data-chatgpt-assistant-response]' },
+  wideContent: {
+    label: '代码、表格这类要宽的内容',
+    find: 'pre,table,figure,iframe,canvas,video,.contain-inline-size,[class~="@container"],[class*="@container/"],[data-d-component]',
+  },
   timeSpent: { label: '“用时几秒”', find: '[data-turn-disclosure-button]' },
   turnActions: { label: '回复下面的图标', find: '.turn-action-controls' },
   activity: { label: '正在干活的步骤', find: '[data-turn-activity-window]' },

@@ -286,11 +286,43 @@ html[data-xm] :--turn {
   margin-inline: 0 !important;
   padding-inline: 0 !important;
 }
+/* 回复：短句多宽气泡就多宽；有代码、表格的撑满，不然会被压扁 */
 html[data-xm] :is(:--workTurn :--messagePart:not(:--userAnchor, :has(:--userBubble)), :--chatReply:not([hidden])) {
+  position: relative;
+  isolation: isolate;
+  width: fit-content;
+  max-width: 100%;
+  padding: 9px 14px;
+}
+html[data-xm] :is(:--workTurn :--messagePart:not(:--userAnchor, :has(:--userBubble)), :--chatReply:not([hidden])):has(:--wideContent) {
+  width: 100%;
+}
+/* 气泡的底单独画，只包住文字。下面那排图标（高 24，离气泡 6）留在气泡外面 */
+html[data-xm] :is(:--workTurn :--messagePart:not(:--userAnchor, :has(:--userBubble)), :--chatReply:not([hidden]))::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: var(--panel2);
   border: 1px solid var(--line);
   border-radius: 4px 16px 16px 16px;
-  padding: 9px 14px 5px;
+}
+html[data-xm] :is(:--workTurn :--messagePart:not(:--userAnchor, :has(:--userBubble)), :--chatReply:not([hidden])):has(:--turnActions) {
+  padding-bottom: 0;
+}
+html[data-xm] :is(:--workTurn :--messagePart:not(:--userAnchor, :has(:--userBubble)), :--chatReply:not([hidden])):has(:--turnActions)::before {
+  bottom: 30px;
+}
+/* 图标那排不参与算宽度，不然一句“好的”也会被它撑宽 */
+html[data-xm] :is(:--workTurn :--messagePart:not(:--userAnchor, :has(:--userBubble)), :--chatReply:not([hidden])) :--turnActions {
+  contain: inline-size;
+  flex-wrap: nowrap !important;
+  height: 24px;
+  margin: 15px 0 0 -10px !important;
+}
+html[data-xm] :is(:--workTurn :--messagePart:not(:--userAnchor, :has(:--userBubble)), :--chatReply:not([hidden])) :--turnActions > * {
+  flex: none;
+  flex-wrap: nowrap !important;
 }
 html[data-xm] :--messagePart {
   color: var(--ink);
@@ -308,7 +340,7 @@ html[data-xm] :--timeSpent {
 html[data-xm] :--turnActions {
   margin-left: 4px;
 }
-html[data-xm] :--turnActions > div {
+html[data-xm] :--turnActions > :is(div, span) {
   background: var(--panel2);
   border-radius: 999px;
   box-shadow: 0 0 0 1px var(--line);
@@ -316,10 +348,6 @@ html[data-xm] :--turnActions > div {
 html[data-xm] :--turnActions button,
 html[data-xm] :--turnActions button * {
   color: var(--ink) !important;
-}
-html[data-xm] :--messagePart :--turnActions > div {
-  background: none;
-  box-shadow: none;
 }
 html[data-xm] :--activity :--activityStep:not(:has(:--messagePart)):not(:empty) > * {
   background: var(--panel2);
