@@ -11,3 +11,8 @@
 .st-who[data-p=desk]::after{content:'';position:absolute;left:34%;top:4%;width:115%;height:44%;background:radial-gradient(closest-side,rgba(255,214,240,.5),transparent);mix-blend-mode:screen;opacity:.16;animation:scr 5s ease-in-out infinite}[data-t=night] .st-who[data-p=desk]::after{opacity:.4}
 @keyframes scr{0%,100%{filter:brightness(1)}22%{filter:brightness(1.25)}30%{filter:brightness(.9)}61%{filter:brightness(1.15)}70%{filter:brightness(.95)}}
 @media(prefers-reduced-motion:reduce){.st-glow,.st-who[data-p=desk]::after{animation:none}}
+/* 点她的范围：照着身形画的，跟图走 */
+.st-hit{display:none;position:absolute;inset:0;border:0;padding:0;background:none;cursor:pointer;pointer-events:auto}.st-who.on .st-hit{display:block}
+[data-p=window]>.st-hit{clip-path:polygon(14% 5%,38% 5%,40% 25%,56% 28%,72% 45%,100% 52%,98% 62%,66% 62%,56% 69%,30% 66%,14% 50%,6% 42%)}
+[data-p=desk]>.st-hit{clip-path:polygon(28% 2%,54% 2%,60% 22%,58% 34%,88% 40%,88% 48%,60% 52%,88% 56%,88% 86%,64% 86%,60% 58%,22% 48%,20% 38%)}
+[data-p=table]>.st-hit,[data-p=input]>.st-hit{clip-path:polygon(6% 6%,30% 16%,56% 16%,70% 2%,76% 20%,68% 40%,76% 74%,76% 90%,12% 90%,8% 76%,22% 40%,6% 24%)}

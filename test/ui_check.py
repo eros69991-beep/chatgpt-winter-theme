@@ -41,10 +41,12 @@ with sync_playwright() as p:
                             hd=head(s['she'],s['last']);VR=s['W']-s['right']
                             ck(hd['x']>=s['side']-1 and hd['r']<=VR+1 and hd['y']>=0,f'{t}：脸出画面')
                             ck(not any(hit(m,hd,3) for m in s['msgs']),f'{t}：文字压到脸')
+                            ck(g.evaluate("([x,y])=>{const w=document.getElementById('win'),k=w.getBoundingClientRect(),q=k.width/w.offsetWidth,e=document.elementFromPoint(k.x+x*q,k.y+y*q);return!!e&&e.className==='st-hit'}",[(hd['x']+hd['r'])/2,(hd['y']+hd['b'])/2]),f'{t}：点不到她')
                         ck(s['scroll']['b']<=s['input']['y'],f'{t}：聊天区压到输入框');ck(s['ov']<=1,f'{t}：聊天区横向溢出')
                         if pl=='near':
                             a=s['ask'];ck(a['y']>=s['scroll']['y'] and a['b']<=s['scroll']['b']+1,f'{t}：确认卡片看不全')
                             ck(s['she'] is not None,f'{t}：等确认时她没露面')
+                            ck(g.evaluate("()=>['.xm-ask .ok','#q','#go'].every(q=>{const e=document.querySelector(q),b=e.getBoundingClientRect(),h=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return h===e||e.contains(h)})"),f'{t}：她挡住了按钮')
                     # 每个气泡、侧边栏每一行：把字隐去，拿背后的真实画面比对比度
                     r=g.evaluate("""()=>[...document.querySelectorAll('#msgs>*,.xm-row,.xm-brand,.xm-card,.xm-in')].filter(e=>e.offsetParent&&!e.closest('.shut')).map(e=>{const c=document.getElementById('scroll').getBoundingClientRect(),b=e.getBoundingClientRect(),m=!!e.closest('#msgs');return{n:e.className,x:b.x+4,y:Math.max(b.y,m?c.y:0)+3,r:b.right-4,b:Math.min(b.bottom,m?c.bottom:9999)-3,c:getComputedStyle(e).color.match(/[\\d.]+/g).map(Number)}}).filter(o=>o.b-o.y>8)""")
                     g.add_style_tag(content='.hidetext *{color:transparent!important}.hidetext #win *{transition:none!important}.hidetext .xm-row svg,.hidetext .xm-dragon,.hidetext .xm-in svg,.hidetext .xm-in button,.hidetext .xm-ask button,.hidetext #lh,.hidetext input::placeholder{opacity:0!important}');g.evaluate("()=>document.body.classList.add('hidetext')");g.wait_for_timeout(1300)

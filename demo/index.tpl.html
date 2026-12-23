@@ -41,7 +41,7 @@ function snowcap(w){const W=w-24;let x=0,t='M0 13',b='',i=0;const up=[7,4,8,5,3,
 $('snowcap').innerHTML=`<path d="${t}${b}L0 14z" fill="var(--snow2)" transform="translate(0 1.500)"/><path d="${t}${b}L0 14z" fill="var(--snow)"/>`}
 // —— 窗口与布局 ——
 let S={W:1440,H:900,side:true,right:false,fit:false},home=true,l,last=null;
-const stage=new Stage($('bg'),window.ASSETS||'../assets/',CONFIG);stage.mount($('lh'),$('fx'));
+const stage=new Stage($('bg'),window.ASSETS||'../assets/',CONFIG);stage.mount($('lh'),$('fx'));stage.onpoke=()=>brain&&brain.poke(vt);
 // 贴底：没往上翻过，窗口怎么变都停在最新一条
 let stick=true;$('scroll').addEventListener('scroll',()=>{const c=$('scroll');if(!c.dataset.auto)stick=c.scrollHeight-c.scrollTop-c.clientHeight<40});
 const toEnd=()=>{const c=$('scroll');c.dataset.auto=1;c.scrollTop=c.scrollHeight;requestAnimationFrame(()=>delete c.dataset.auto)};
@@ -62,7 +62,7 @@ let vt=0,speed=1,lt=performance.now(),brain=null,want='window',said='';const now
 function act(burst){if(!l)return;const p=resolve(l,want,!!brain&&brain.waiting);stage.show(p,burst);$('hero').hidden=!home||p==='table'||p==='input';   // 她趴过来时，标题让开
  if(p!==last){last=p;st()}}
 brain=new Brain(CONFIG,{go:(p,w)=>{want=p;said=w;act(true);st()},gesture:(g,w)=>{said=(g==='glance'?'瞥了你一眼':'点了下头')+'，'+w+'（动作等动画）';st()}});
-const st=()=>{$('st').textContent=`她：${NAME[last]}${said?'　原因：'+said:''}${want==='desk'&&last!=='desk'?'　（该去电脑前，但电脑桌没露出来，不去）':''}`};
+const st=()=>{$('st').textContent=`点她一下，她就过来；再点一下，她回去。　现在：${NAME[last]}${said?'　原因：'+said:''}${want==='desk'&&last!=='desk'?'　（该去电脑前，但电脑桌没露出来，不去）':''}`};
 // —— 模拟聊天 ——
 const add=(c,t,tag='div')=>{const d=document.createElement(tag);d.className=c;d.textContent=t;$('msgs').append(d);while($('msgs').children.length>40)$('msgs').firstChild.remove();if(stick||c==='xm-u'){stick=true;toEnd()}return d};
 const SAY=['好呀，慢慢说，我在听。','可以，这样就行。','这个想法不错，先试一小步看看。','外面下雪了，记得泡杯热的。'],CODE='function snow(n) {\n  const flakes = [];\n  for (let i = 0; i < n; i++) {\n    flakes.push({ x: rand(), y: 0 });\n  }\n  return flakes;\n}';

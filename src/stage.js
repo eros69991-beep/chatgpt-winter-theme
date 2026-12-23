@@ -6,10 +6,13 @@ class Stage {
     this.room = root.firstChild; this.lean = document.createElement('div'); this.lean.className = 'st-who st-lean'; this.lean.dataset.p = 'input'; this.lean.innerHTML = this._pair('lean');
     this.still = matchMedia('(prefers-reduced-motion:reduce)').matches;
     this.loops = new Loops(base, cfg, { still: this.still, theme: () => (root.closest('[data-t]') || root).dataset.t });
-    const pc = (n, b) => { const e = this.loops.cv[n], s = PACK[n]; e.style.left = (s.x - b.x) / b.w * 100 + '%'; e.style.top = (s.y - b.y) / b.h * 100 + '%'; e.style.width = s.w / b.w * 100 + '%'; return e; };
+    const pc = (n, b) => { const e = this.loops.cv[n], s = PACK[n]; if (s.full) { e.style.left = e.style.top = 0; e.style.width = '100%'; return e; } e.style.left = (s.x - b.x) / b.w * 100 + '%'; e.style.top = (s.y - b.y) / b.h * 100 + '%'; e.style.width = s.w / b.w * 100 + '%'; return e; };
     this.room.insertBefore(pc('fire', { x: 0, y: 0, w: 1920, h: 1080 }), this.room.querySelector('.st-glow'));
     const H = { window: 401, desk: 517 };   // 静止图的高，用来换算百分比
     for (const n in H) this.el(n).append(pc(n, { x: SPOT[n].x * 1920, y: SPOT[n].y * 1080, w: SPOT[n].w * 1920, h: H[n] }));
+    this.el('table').append(pc('table')); this.lean.append(pc('input'));
+    // 点她：只有她身上能点，空白处不挡
+    for (const n of ['window', 'desk', 'table', 'input']) { const b = document.createElement('button'); b.type = 'button'; b.className = 'st-hit'; b.setAttribute('aria-label', n === 'table' || n === 'input' ? '让她回去' : '叫她过来'); b.onmousedown = e => e.preventDefault(); /* 不抢输入框的光标 */ b.onclick = () => this.onpoke && this.onpoke(); this.el(n).append(b); }
   }
   _pair(n) { return `<img class="dy" src="${this.base}${n}-day.webp" alt=""><img class="nt" src="${this.base}${n}-night.webp" alt="">`; }
   mount(leanHost, fxCanvas) { leanHost.append(this.lean); this.fx = new SnowBurst(fxCanvas); }

@@ -4,6 +4,9 @@ const PACK = {
   fire: { file: 'fire', x: 700, y: 585, w: 150, h: 140, n: 36, col: 6, ms: 'fireLoopMs' },
   window: { file: 'idle', x: 941, y: 419, w: 334, h: 402, n: 40, col: 8, ms: 'idleLoopMs', blink: { file: 'blink', x: 81, y: 51, w: 38, h: 38, col: 40, states: 1 } },
   desk: { file: 'desk-loop', x: 1467, y: 497, w: 302, h: 522, n: 50, col: 8, ms: 'deskLoopMs', blink: { file: 'desk-blink', x: 144, y: 80, w: 36, h: 34, col: 10, states: 1 } },
+  // 这两张和静止图一样大，直接盖满；大脑叫 near，layout 决定用哪张
+  table: { file: 'table-loop', full: true, w: 690, h: 831, n: 20, col: 5, ms: 'nearLoopMs', blink: { file: 'table-blink', x: 198, y: 329, w: 196, h: 72, col: 10, states: 2 } },
+  input: { file: 'lean-loop', full: true, w: 812, h: 864, n: 20, col: 5, ms: 'nearLoopMs', blink: { file: 'lean-blink', x: 207, y: 355, w: 208, h: 76, col: 10, states: 2 } },
 };
 // 一圈里播到第几格：i 是当前格，j 是下一格，f 是两格之间的比例
 const loopPos = (t, ms, n) => { const p = (t % ms + ms) % ms / ms * n, i = Math.floor(p) % n; return { i, j: (i + 1) % n, f: p - Math.floor(p) }; };
@@ -34,7 +37,7 @@ class Loops {
       o.p = Promise.all([get(P.file), P.blink && get(P.blink.file)]).then(([a, b]) => { o.loop = a; o.blink = b; o.ok = true; }).catch(() => {});
     } return this.img[k].p;
   }
-  want(n) { if (!this.still && PACK[n]) this._load(n, this.theme()); }   // 瞬移刚开始就去读，人到时正好能动
+  want(n) { if (n === 'small') n = 'input'; if (!this.still && PACK[n]) this._load(n, this.theme()); }   // 瞬移刚开始就去读，人到时正好能动
   sync() { const run = shouldRun(this.still, document.hidden); if (run && !this.timer) { this.last = performance.now(); this.timer = setInterval(() => this.tick(performance.now()), 50); this.tick(this.last); } else if (!run && this.timer) { clearInterval(this.timer); this.timer = 0; } }
   tick(t) {
     const to = this.theme() === 'night' ? 1 : 0; if (this.k === null) this.k = to;

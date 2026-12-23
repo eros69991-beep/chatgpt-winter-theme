@@ -26,6 +26,11 @@ html,body{height:100%;margin:0}body{background:#3a2a31;color:#fbeee4;font:15px/1
 .st-who[data-p=desk]::after{content:'';position:absolute;left:34%;top:4%;width:115%;height:44%;background:radial-gradient(closest-side,rgba(255,214,240,.5),transparent);mix-blend-mode:screen;opacity:.16;animation:scr 5s ease-in-out infinite}[data-t=night] .st-who[data-p=desk]::after{opacity:.4}
 @keyframes scr{0%,100%{filter:brightness(1)}22%{filter:brightness(1.25)}30%{filter:brightness(.9)}61%{filter:brightness(1.15)}70%{filter:brightness(.95)}}
 @media(prefers-reduced-motion:reduce){.st-glow,.st-who[data-p=desk]::after{animation:none}}
+/* 点她的范围：照着身形画的，跟图走 */
+.st-hit{display:none;position:absolute;inset:0;border:0;padding:0;background:none;cursor:pointer;pointer-events:auto}.st-who.on .st-hit{display:block}
+[data-p=window]>.st-hit{clip-path:polygon(14% 5%,38% 5%,40% 25%,56% 28%,72% 45%,100% 52%,98% 62%,66% 62%,56% 69%,30% 66%,14% 50%,6% 42%)}
+[data-p=desk]>.st-hit{clip-path:polygon(28% 2%,54% 2%,60% 22%,58% 34%,88% 40%,88% 48%,60% 52%,88% 56%,88% 86%,64% 86%,60% 58%,22% 48%,20% 38%)}
+[data-p=table]>.st-hit,[data-p=input]>.st-hit{clip-path:polygon(6% 6%,30% 16%,56% 16%,70% 2%,76% 20%,68% 40%,76% 74%,76% 90%,12% 90%,8% 76%,22% 40%,6% 24%)}
 /* 冬日限定皮肤：结霜的玻璃、积雪、圣诞红 */
 .xm{--ink:#2c1f1f;--dim:#75615d;--panel:#f7f2ec;--panel2:rgba(255,253,250,.90);--line:rgba(120,70,60,.24);--gold:#b5813a;--wine:#ab2230;--wine2:#8b1924;--rose:rgba(171,34,48,.09);--veil:250,246,241;--code:rgba(252,248,243,.93);--shadow:rgba(90,50,40,.20);--dg:#fffdf8;--do:#6d5550;--dy:#d9a95a;--dh:#6b4a3a;--dh2:#3a2620;--dt:rgba(120,70,60,.16);--snow:#fff;--snow2:#d9e4ee;--side:url(../assets/side-day.webp);color-scheme:light;color:var(--ink)}
 .xm[data-t=night]{--ink:#f7ece3;--dim:#c4aca4;--panel:#1d191f;--panel2:rgba(38,27,30,.88);--line:rgba(255,220,195,.17);--gold:#eab467;--wine:#b32635;--wine2:#8c1a27;--rose:rgba(255,200,180,.09);--veil:24,16,19;--code:rgba(20,14,17,.92);--shadow:rgba(0,0,0,.45);--dg:#f6efe8;--do:#3a2a2c;--dy:#e0b066;--dh:#8a634c;--dh2:#2c1c18;--dt:rgba(255,225,205,.16);--side:url(../assets/side-night.webp);--snow:#eef4fb;--snow2:#a9bfd4;color-scheme:dark}
@@ -86,11 +91,12 @@ const CONFIG = {
   backToWindowMs: 60e3,        // 活干完、没有新消息多久后回窗台
   glanceEvery: [4, 7],         // 每隔几条消息转头看你一次（随机取）
   glanceDelayMs: [800, 4500],  // 发出消息后，过多久才转头（随机取）
-  visitCooldownMs: 30 * 60e3,  // 过来找你的最短间隔（等你确认不受限）
+  visitCooldownMs: 10 * 60e3,  // 自己过来的最短间隔（等你确认、你点她不受限）
   longAwayMs: 30 * 60e3,       // 离开多久算“好久不见”
-  visitStayMs: 6e3,            // 过来后看你多久
+  visitStayMs: 30e3,           // 自己过来后待多久
   idleLoopMs: 6e3,             // 窗台上尾巴、发梢摆一圈多久
   deskLoopMs: 5e3,             // 电脑前打字一圈多久（敲一阵、停一下）
+  nearLoopMs: 6e3,             // 趴在你面前时，呼吸、尾巴一圈多久
   fireLoopMs: 3e3,             // 炉火一圈多久
   blinkEveryMs: [4e3, 13e3],   // 隔多久眨一次眼（随机取）
   blinkShutMs: 120,            // 闭眼多久
@@ -174,6 +180,7 @@ class Brain {
     this.missedDone = false;   // 离开期间有长活干完
     this.quietSince = null;    // 在电脑前闲下来的时刻
     this.visitUntil = null;
+    this.called = false;       // 你点她叫来的，不会自己走
     this.glanceAt = null;
     this.untilGlance = this._pickInt(cfg.glanceEvery);
   }
@@ -183,9 +190,20 @@ class Brain {
   _go(place, why) { if (place !== this.place) { this.place = place; this.glanceAt = null; this.out.go(place, why); } }
   _visit(now, why, { force = false, until = now + this.c.visitStayMs } = {}) {
     if (!force && now - this.lastVisit < this.c.visitCooldownMs) return false;
+    if (this.called) return true;                 // 已经在你面前了
     if (!force) this.lastVisit = now;
     this.visitUntil = until; this._go('near', why); return true;
   }
+  // 点她：不在面前就过来，在面前就回去。不算次数
+  poke(now) {
+    if (this.place === 'near') {
+      this.called = false; this.visitUntil = null; this.quietSince = null; this.lastVisit = now;   // 刚被点走，别马上又来
+      const busy = this._busy(now); return void this._go(busy ? 'desk' : 'window', '你点了她，回去了');
+    }
+    if (this._busy(now)) { this.visitUntil = now + this.c.visitStayMs; return void this._go('near', '你点了她（还在干活，待一会儿）'); }
+    this.called = true; this.visitUntil = null; this.quietSince = null; this._go('near', '你点了她');
+  }
+  _busy(now) { return this.runStart !== null && now - this.runStart >= this.c.longWorkMs; }
   open(now, day) {
     if (day === this.lastDay) return;
     this.lastDay = day; this._visit(now, '今天第一次打开');
@@ -197,7 +215,7 @@ class Brain {
     if (this.place === 'window') this.glanceAt = now + this._pick(this.c.glanceDelayMs);
   }
   // 等确认时你没点按钮，而是直接停掉或发了新消息：别卡在近处
-  _release(now) { if (this.waiting && this.visitUntil === Infinity) this.visitUntil = now; }
+  _release(now) { if (this.waiting && this.visitUntil === Infinity) { this.visitUntil = now; this.lastVisit = now; } }
   replyStart(now) { this._release(now); this.runStart = now; this.waiting = false; this.quietSince = null; }
   replyEnd(now) {
     if (this.runStart === null && !this.waiting) return;
@@ -207,7 +225,7 @@ class Brain {
     if (this.place === 'desk') this.quietSince = now;
     if (!long) return;
     if (this.awaySince !== null) this.missedDone = true;
-    else if (this.place === 'desk') this.out.gesture('smile', '活干完了，你在看着');
+    else if (!this._visit(now, '活干完了，拿给你看') && this.place === 'desk') this.out.gesture('smile', '活干完了（刚来过，不再过来）');
   }
   needInput(now) {
     if (this.waiting) return;
@@ -217,7 +235,7 @@ class Brain {
   }
   inputGiven(now) {
     if (!this.waiting) return;
-    this.waiting = false; this.visitUntil = null; this.runStart = now;
+    this.waiting = false; this.runStart = now; if (this.called) return; this.visitUntil = null; if (this.place === 'near') this.lastVisit = now;
     this._go(this.wasWorking ? 'desk' : 'window', this.wasWorking ? '你确认了，接着干' : '你确认了');
   }
   leave(now) { if (this.awaySince === null) this.awaySince = now; }
@@ -228,15 +246,16 @@ class Brain {
     if (this.waiting) return void this._visit(now, '在等你确认', { force: true, until: Infinity });
     if (this.runStart !== null) return;           // 还在忙，不打断
     const why = done ? '活干完了，等你回来看' : gone >= this.c.longAwayMs ? '好久不见' : null;
-    if (why && !this._visit(now, why) && done && this.place === 'desk') this.out.gesture('smile', '活干完了（半小时内来过，不再过来）');
+    if (why && !this._visit(now, why) && done && this.place === 'desk') this.out.gesture('smile', '活干完了（刚来过，不再过来）');
   }
   tick(now) {
+    if (this.called && !this.waiting && this._busy(now)) { this.called = false; this._go('desk', '连续忙了 20 秒以上'); }
     if (this.visitUntil !== null && now >= this.visitUntil) {
       this.visitUntil = null; this.quietSince = null;
-      const busy = this.runStart !== null && now - this.runStart >= this.c.longWorkMs;
+      const busy = this._busy(now);
       this._go(busy ? 'desk' : 'window', busy ? '连续忙了 20 秒以上' : '看过你了，回去喝咖啡');
     }
-    if (this.runStart !== null && this.place === 'window' && now - this.runStart >= this.c.longWorkMs) this._go('desk', '连续忙了 20 秒以上');
+    if (this.place === 'window' && this._busy(now)) this._go('desk', '连续忙了 20 秒以上');
     if (this.quietSince !== null && this.place === 'desk' && this.awaySince === null && now - this.quietSince >= this.c.backToWindowMs) {
       this.quietSince = null; this._go('window', '闲了一分钟，回去喝咖啡');
     }
@@ -313,6 +332,9 @@ const PACK = {
   fire: { file: 'fire', x: 700, y: 585, w: 150, h: 140, n: 36, col: 6, ms: 'fireLoopMs' },
   window: { file: 'idle', x: 941, y: 419, w: 334, h: 402, n: 40, col: 8, ms: 'idleLoopMs', blink: { file: 'blink', x: 81, y: 51, w: 38, h: 38, col: 40, states: 1 } },
   desk: { file: 'desk-loop', x: 1467, y: 497, w: 302, h: 522, n: 50, col: 8, ms: 'deskLoopMs', blink: { file: 'desk-blink', x: 144, y: 80, w: 36, h: 34, col: 10, states: 1 } },
+  // 这两张和静止图一样大，直接盖满；大脑叫 near，layout 决定用哪张
+  table: { file: 'table-loop', full: true, w: 690, h: 831, n: 20, col: 5, ms: 'nearLoopMs', blink: { file: 'table-blink', x: 198, y: 329, w: 196, h: 72, col: 10, states: 2 } },
+  input: { file: 'lean-loop', full: true, w: 812, h: 864, n: 20, col: 5, ms: 'nearLoopMs', blink: { file: 'lean-blink', x: 207, y: 355, w: 208, h: 76, col: 10, states: 2 } },
 };
 // 一圈里播到第几格：i 是当前格，j 是下一格，f 是两格之间的比例
 const loopPos = (t, ms, n) => { const p = (t % ms + ms) % ms / ms * n, i = Math.floor(p) % n; return { i, j: (i + 1) % n, f: p - Math.floor(p) }; };
@@ -343,7 +365,7 @@ class Loops {
       o.p = Promise.all([get(P.file), P.blink && get(P.blink.file)]).then(([a, b]) => { o.loop = a; o.blink = b; o.ok = true; }).catch(() => {});
     } return this.img[k].p;
   }
-  want(n) { if (!this.still && PACK[n]) this._load(n, this.theme()); }   // 瞬移刚开始就去读，人到时正好能动
+  want(n) { if (n === 'small') n = 'input'; if (!this.still && PACK[n]) this._load(n, this.theme()); }   // 瞬移刚开始就去读，人到时正好能动
   sync() { const run = shouldRun(this.still, document.hidden); if (run && !this.timer) { this.last = performance.now(); this.timer = setInterval(() => this.tick(performance.now()), 50); this.tick(this.last); } else if (!run && this.timer) { clearInterval(this.timer); this.timer = 0; } }
   tick(t) {
     const to = this.theme() === 'night' ? 1 : 0; if (this.k === null) this.k = to;
@@ -380,10 +402,13 @@ class Stage {
     this.room = root.firstChild; this.lean = document.createElement('div'); this.lean.className = 'st-who st-lean'; this.lean.dataset.p = 'input'; this.lean.innerHTML = this._pair('lean');
     this.still = matchMedia('(prefers-reduced-motion:reduce)').matches;
     this.loops = new Loops(base, cfg, { still: this.still, theme: () => (root.closest('[data-t]') || root).dataset.t });
-    const pc = (n, b) => { const e = this.loops.cv[n], s = PACK[n]; e.style.left = (s.x - b.x) / b.w * 100 + '%'; e.style.top = (s.y - b.y) / b.h * 100 + '%'; e.style.width = s.w / b.w * 100 + '%'; return e; };
+    const pc = (n, b) => { const e = this.loops.cv[n], s = PACK[n]; if (s.full) { e.style.left = e.style.top = 0; e.style.width = '100%'; return e; } e.style.left = (s.x - b.x) / b.w * 100 + '%'; e.style.top = (s.y - b.y) / b.h * 100 + '%'; e.style.width = s.w / b.w * 100 + '%'; return e; };
     this.room.insertBefore(pc('fire', { x: 0, y: 0, w: 1920, h: 1080 }), this.room.querySelector('.st-glow'));
     const H = { window: 401, desk: 517 };   // 静止图的高，用来换算百分比
     for (const n in H) this.el(n).append(pc(n, { x: SPOT[n].x * 1920, y: SPOT[n].y * 1080, w: SPOT[n].w * 1920, h: H[n] }));
+    this.el('table').append(pc('table')); this.lean.append(pc('input'));
+    // 点她：只有她身上能点，空白处不挡
+    for (const n of ['window', 'desk', 'table', 'input']) { const b = document.createElement('button'); b.type = 'button'; b.className = 'st-hit'; b.setAttribute('aria-label', n === 'table' || n === 'input' ? '让她回去' : '叫她过来'); b.onmousedown = e => e.preventDefault(); /* 不抢输入框的光标 */ b.onclick = () => this.onpoke && this.onpoke(); this.el(n).append(b); }
   }
   _pair(n) { return `<img class="dy" src="${this.base}${n}-day.webp" alt=""><img class="nt" src="${this.base}${n}-night.webp" alt="">`; }
   mount(leanHost, fxCanvas) { leanHost.append(this.lean); this.fx = new SnowBurst(fxCanvas); }
@@ -416,7 +441,7 @@ function snowcap(w){const W=w-24;let x=0,t='M0 13',b='',i=0;const up=[7,4,8,5,3,
 $('snowcap').innerHTML=`<path d="${t}${b}L0 14z" fill="var(--snow2)" transform="translate(0 1.500)"/><path d="${t}${b}L0 14z" fill="var(--snow)"/>`}
 // —— 窗口与布局 ——
 let S={W:1440,H:900,side:true,right:false,fit:false},home=true,l,last=null;
-const stage=new Stage($('bg'),window.ASSETS||'../assets/',CONFIG);stage.mount($('lh'),$('fx'));
+const stage=new Stage($('bg'),window.ASSETS||'../assets/',CONFIG);stage.mount($('lh'),$('fx'));stage.onpoke=()=>brain&&brain.poke(vt);
 // 贴底：没往上翻过，窗口怎么变都停在最新一条
 let stick=true;$('scroll').addEventListener('scroll',()=>{const c=$('scroll');if(!c.dataset.auto)stick=c.scrollHeight-c.scrollTop-c.clientHeight<40});
 const toEnd=()=>{const c=$('scroll');c.dataset.auto=1;c.scrollTop=c.scrollHeight;requestAnimationFrame(()=>delete c.dataset.auto)};
@@ -437,7 +462,7 @@ let vt=0,speed=1,lt=performance.now(),brain=null,want='window',said='';const now
 function act(burst){if(!l)return;const p=resolve(l,want,!!brain&&brain.waiting);stage.show(p,burst);$('hero').hidden=!home||p==='table'||p==='input';   // 她趴过来时，标题让开
  if(p!==last){last=p;st()}}
 brain=new Brain(CONFIG,{go:(p,w)=>{want=p;said=w;act(true);st()},gesture:(g,w)=>{said=(g==='glance'?'瞥了你一眼':'点了下头')+'，'+w+'（动作等动画）';st()}});
-const st=()=>{$('st').textContent=`她：${NAME[last]}${said?'　原因：'+said:''}${want==='desk'&&last!=='desk'?'　（该去电脑前，但电脑桌没露出来，不去）':''}`};
+const st=()=>{$('st').textContent=`点她一下，她就过来；再点一下，她回去。　现在：${NAME[last]}${said?'　原因：'+said:''}${want==='desk'&&last!=='desk'?'　（该去电脑前，但电脑桌没露出来，不去）':''}`};
 // —— 模拟聊天 ——
 const add=(c,t,tag='div')=>{const d=document.createElement(tag);d.className=c;d.textContent=t;$('msgs').append(d);while($('msgs').children.length>40)$('msgs').firstChild.remove();if(stick||c==='xm-u'){stick=true;toEnd()}return d};
 const SAY=['好呀，慢慢说，我在听。','可以，这样就行。','这个想法不错，先试一小步看看。','外面下雪了，记得泡杯热的。'],CODE='function snow(n) {\n  const flakes = [];\n  for (let i = 0; i < n; i++) {\n    flakes.push({ x: rand(), y: 0 });\n  }\n  return flakes;\n}';
