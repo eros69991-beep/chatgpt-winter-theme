@@ -1,25 +1,143 @@
 // 瞬移：原地炸开一圈雪花和雪团，挡住切换
+const FULL_TURN = 6.283;
+const MAX_FRAME_MS = 50;   // 卡了一下再回来，也不让雪花一次飞太远
+const jitter = (base, extra) => base + Math.random() * extra;
+
 class SnowBurst {
-  constructor(cv) { this.cv = cv; this.g = cv.getContext('2d'); this.p = []; this.on = false; }
-  burst(x, y, r) {
-    for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283 + Math.random() * .3; this.p.push({ k: 0, x, y, a, d: r * (.15 + Math.random() * .25), v: r * (.9 + Math.random() * .35), s: r * (.2 + Math.random() * .16), t: 0, l: 620 + Math.random() * 180 }); }
-    // 中间补一层雪团，否则会看见她凭空消失
-    for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; this.p.push({ k: 0, x, y, a, d: r * (i % 2 ? .1 : .42), v: r * .22, s: r * .62, t: 0, l: 520 + Math.random() * 120 }); }
-    for (let i = 0; i < 26; i++) { const a = Math.random() * 6.283; this.p.push({ k: 1, x, y, a, d: 0, v: r * (1 + Math.random() * .9), s: r * (.05 + Math.random() * .08), q: Math.random() * 3, t: 0, l: 900 + Math.random() * 700 }); }
-    if (!this.on) { this.on = true; this.last = performance.now(); requestAnimationFrame(t => this.step(t)); }
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.g = canvas.getContext('2d');
+    this.flying = [];
+    this.running = false;
   }
-  flake(s) { const g = this.g; g.beginPath(); for (let k = 0; k < 6; k++) { const c = Math.cos(k * 1.0472), n = Math.sin(k * 1.0472), L = (u, v) => g.lineTo(u * c - v * n, u * n + v * c), M = (u, v) => g.moveTo(u * c - v * n, u * n + v * c); M(0, 0); L(s, 0); M(s * .55, 0); L(s * .85, s * .28); M(s * .55, 0); L(s * .85, -s * .28); } g.stroke(); }
-  step(t) {
-    const g = this.g, w = this.cv.clientWidth, h = this.cv.clientHeight, dp = Math.min(devicePixelRatio || 1, 2), dt = Math.min(t - this.last, 50); this.last = t;
-    if (this.cv.width !== Math.round(w * dp) || this.cv.height !== Math.round(h * dp)) { this.cv.width = Math.round(w * dp); this.cv.height = Math.round(h * dp); }
-    g.setTransform(dp, 0, 0, dp, 0, 0); g.clearRect(0, 0, w, h); g.lineCap = 'round';
-    this.p = this.p.filter(p => (p.t += dt) < p.l);
-    for (const p of this.p) {
-      const u = p.t / p.l, e = 1 - (1 - u) ** 3, d = p.d + p.v * e, x = p.x + Math.cos(p.a) * d, y = p.y + Math.sin(p.a) * d + (p.k ? 40 * u * u : 0);
-      if (p.k) { g.save(); g.translate(x, y); g.rotate(p.q + u * 2); g.globalAlpha = 1 - u * u; g.strokeStyle = '#fff'; g.lineWidth = Math.max(1, p.s * .16); this.flake(p.s); g.restore(); }
-      else { const s = p.s * (u < .2 ? .6 + u * 2 : 1 - (u - .2) * .9); g.globalAlpha = (1 - u) ** 1.3; const q = g.createRadialGradient(x, y, 0, x, y, s); q.addColorStop(0, '#fff'); q.addColorStop(.55, 'rgba(240,248,255,.92)'); q.addColorStop(1, 'rgba(214,232,250,0)'); g.fillStyle = q; g.beginPath(); g.arc(x, y, s, 0, 6.283); g.fill(); }
+
+  // x、y 是中心，r 是她大概多大。每一片：angle 往哪飞，from 从多远开始，travel 飞多远，life 活多久
+  burst(x, y, r) {
+    for (let i = 0; i < 16; i++) {
+      this.flying.push({
+        kind: 'puff', x, y, age: 0,
+        angle: jitter(i / 16 * FULL_TURN, .3),
+        from: r * jitter(.15, .25),
+        travel: r * jitter(.9, .35),
+        size: r * jitter(.2, .16),
+        life: jitter(620, 180),
+      });
     }
+    // 中间补一层雪团，否则会看见她凭空消失
+    for (let i = 0; i < 12; i++) {
+      this.flying.push({
+        kind: 'puff', x, y, age: 0,
+        angle: i / 12 * FULL_TURN,
+        from: r * (i % 2 ? .1 : .42),
+        travel: r * .22,
+        size: r * .62,
+        life: jitter(520, 120),
+      });
+    }
+    for (let i = 0; i < 26; i++) {
+      this.flying.push({
+        kind: 'flake', x, y, age: 0,
+        angle: Math.random() * FULL_TURN,
+        from: 0,
+        travel: r * jitter(1, .9),
+        size: r * jitter(.05, .08),
+        spin: Math.random() * 3,
+        life: jitter(900, 700),
+      });
+    }
+    if (this.running) return;
+    this.running = true;
+    this.last = performance.now();
+    requestAnimationFrame(t => this.step(t));
+  }
+
+  step(t) {
+    const { g, canvas } = this;
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    const elapsed = Math.min(t - this.last, MAX_FRAME_MS);
+    this.last = t;
+    this._fitCanvas(width, height);
+    g.clearRect(0, 0, width, height);
+    g.lineCap = 'round';
+
+    this.flying = this.flying.filter(piece => (piece.age += elapsed) < piece.life);
+    for (const piece of this.flying) this._drawPiece(piece);
     g.globalAlpha = 1;
-    if (this.p.length) requestAnimationFrame(t => this.step(t)); else { this.on = false; g.clearRect(0, 0, w, h); }
+
+    if (this.flying.length) {
+      requestAnimationFrame(next => this.step(next));
+    } else {
+      this.running = false;
+      g.clearRect(0, 0, width, height);
+    }
+  }
+
+  _fitCanvas(width, height) {
+    const { canvas } = this;
+    const scale = Math.min(devicePixelRatio || 1, 2);
+    const w = Math.round(width * scale);
+    const h = Math.round(height * scale);
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    this.g.setTransform(scale, 0, 0, scale, 0, 0);
+  }
+
+  _drawPiece(piece) {
+    const u = piece.age / piece.life;                       // 走了几成，0 到 1
+    const distance = piece.from + piece.travel * (1 - (1 - u) ** 3);   // 先快后慢
+    const fall = piece.kind === 'flake' ? 40 * u * u : 0;
+    const x = piece.x + Math.cos(piece.angle) * distance;
+    const y = piece.y + Math.sin(piece.angle) * distance + fall;
+    if (piece.kind === 'flake') this._drawFlake(piece, x, y, u);
+    else this._drawPuff(piece, x, y, u);
+  }
+
+  _drawFlake({ size, spin }, x, y, u) {
+    const { g } = this;
+    g.save();
+    g.translate(x, y);
+    g.rotate(spin + u * 2);
+    g.globalAlpha = 1 - u * u;
+    g.strokeStyle = '#fff';
+    g.lineWidth = Math.max(1, size * .16);
+    this._traceFlake(size);
+    g.restore();
+  }
+
+  // 六根枝，每根上面分两个小叉
+  _traceFlake(s) {
+    const { g } = this;
+    g.beginPath();
+    for (let k = 0; k < 6; k++) {
+      const cos = Math.cos(k * 1.0472);
+      const sin = Math.sin(k * 1.0472);
+      const line = (u, v) => g.lineTo(u * cos - v * sin, u * sin + v * cos);
+      const move = (u, v) => g.moveTo(u * cos - v * sin, u * sin + v * cos);
+      move(0, 0);
+      line(s, 0);
+      move(s * .55, 0);
+      line(s * .85, s * .28);
+      move(s * .55, 0);
+      line(s * .85, -s * .28);
+    }
+    g.stroke();
+  }
+
+  _drawPuff(piece, x, y, u) {
+    const { g } = this;
+    const size = piece.size * (u < .2 ? .6 + u * 2 : 1 - (u - .2) * .9);   // 先胀开，再慢慢缩
+    const white = g.createRadialGradient(x, y, 0, x, y, size);
+    white.addColorStop(0, '#fff');
+    white.addColorStop(.55, 'rgba(240,248,255,.92)');
+    white.addColorStop(1, 'rgba(214,232,250,0)');
+    g.globalAlpha = (1 - u) ** 1.3;
+    g.fillStyle = white;
+    g.beginPath();
+    g.arc(x, y, size, 0, FULL_TURN);
+    g.fill();
   }
 }
+if (typeof module !== 'undefined') module.exports = { SnowBurst };

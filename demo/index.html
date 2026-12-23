@@ -13,61 +13,568 @@ html,body{height:100%;margin:0}body{background:#3a2a31;color:#fbeee4;font:15px/1
 #hero{backdrop-filter:blur(12px);position:absolute;z-index:2;font-size:27px;font-weight:600;text-align:center;white-space:nowrap;padding:6px 0;line-height:1.5;border-radius:18px;background:var(--panel2);border:1px solid var(--line)}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}#bg,#lh{position:absolute;inset:0;overflow:hidden}#lh{pointer-events:none;z-index:2}
 #away{position:absolute;inset:0;z-index:9;background:#20303d;color:#dfeaf0;display:none;place-content:center;justify-items:center;gap:12px;text-align:center;padding:24px}#away.on{display:grid}#away button{padding:8px 20px;border-radius:9px;border:1px solid #6c8596;background:#33495a;color:inherit;font:inherit}
-.st-room{position:absolute;left:0;top:0;transition:transform .45s cubic-bezier(.3,.7,.2,1)}.nomove .st-room{transition:none}
-.st-room>img{position:absolute;inset:0;width:100%;height:100%;transition:opacity 1.2s}
-.st-who{position:absolute;opacity:0;transition:opacity .16s;pointer-events:none}.st-who.on{opacity:1}.st-who img{width:100%;display:block;transition:opacity 1.2s}.st-who .nt{position:absolute;inset:0}
-.st-lean{overflow:hidden;z-index:2}
-.nt{opacity:0}[data-t=night] .nt{opacity:1}[data-t=night] .st-who .dy{opacity:0}
-.st-glow{position:absolute;left:27%;top:48%;width:27%;height:44%;background:radial-gradient(closest-side,rgba(255,150,70,.42),transparent);mix-blend-mode:screen;opacity:.22;animation:stg 1.7s ease-in-out infinite alternate}[data-t=night] .st-glow{opacity:.75}
-@keyframes stg{0%{transform:scale(1)}35%{transform:scale(1.05)}60%{transform:scale(.98)}100%{transform:scale(1.07)}}
+.st-room {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.nomove .st-room {
+  transition: none;
+}
+.st-room > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: opacity 1.2s;
+}
+.st-who {
+  position: absolute;
+  opacity: 0;
+  transition: opacity 0.16s;
+  pointer-events: none;
+}
+.st-who.on {
+  opacity: 1;
+}
+.st-who img {
+  width: 100%;
+  display: block;
+  transition: opacity 1.2s;
+}
+.st-who .nt {
+  position: absolute;
+  inset: 0;
+}
+.st-lean {
+  overflow: hidden;
+  z-index: 2;
+}
+.nt {
+  opacity: 0;
+}
+[data-t='night'] .nt {
+  opacity: 1;
+}
+[data-t='night'] .st-who .dy {
+  opacity: 0;
+}
+.st-glow {
+  position: absolute;
+  left: 27%;
+  top: 48%;
+  width: 27%;
+  height: 44%;
+  background: radial-gradient(closest-side, rgba(255, 150, 70, 0.42), transparent);
+  mix-blend-mode: screen;
+  opacity: 0.22;
+  animation: stg 1.7s ease-in-out infinite alternate;
+}
+[data-t='night'] .st-glow {
+  opacity: 0.75;
+}
+@keyframes stg {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.05);
+  }
+  60% {
+    transform: scale(0.98);
+  }
+  100% {
+    transform: scale(1.07);
+  }
+}
 
-.st-loop{position:absolute;height:auto;display:block}.st-loop[hidden]{display:none}.st-who.live img{visibility:hidden}
+.st-loop {
+  position: absolute;
+  height: auto;
+  display: block;
+}
+.st-loop[hidden] {
+  display: none;
+}
+.st-who.live img {
+  visibility: hidden;
+}
 /* 屏幕的光：她在电脑前才微微闪 */
-.st-who[data-p=desk]::after{content:'';position:absolute;left:34%;top:4%;width:115%;height:44%;background:radial-gradient(closest-side,rgba(255,214,240,.5),transparent);mix-blend-mode:screen;opacity:.16;animation:scr 5s ease-in-out infinite}[data-t=night] .st-who[data-p=desk]::after{opacity:.4}
-@keyframes scr{0%,100%{filter:brightness(1)}22%{filter:brightness(1.25)}30%{filter:brightness(.9)}61%{filter:brightness(1.15)}70%{filter:brightness(.95)}}
-@media(prefers-reduced-motion:reduce){.st-glow,.st-who[data-p=desk]::after{animation:none}}
+.st-who[data-p='desk']::after {
+  content: '';
+  position: absolute;
+  left: 34%;
+  top: 4%;
+  width: 115%;
+  height: 44%;
+  background: radial-gradient(closest-side, rgba(255, 214, 240, 0.5), transparent);
+  mix-blend-mode: screen;
+  opacity: 0.16;
+  animation: scr 5s ease-in-out infinite;
+}
+[data-t='night'] .st-who[data-p='desk']::after {
+  opacity: 0.4;
+}
+@keyframes scr {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  22% {
+    filter: brightness(1.25);
+  }
+  30% {
+    filter: brightness(0.9);
+  }
+  61% {
+    filter: brightness(1.15);
+  }
+  70% {
+    filter: brightness(0.95);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-glow,
+  .st-who[data-p='desk']::after {
+    animation: none;
+  }
+}
 /* 点她的范围：照着身形画的，跟图走 */
-.st-hit{display:none;position:absolute;inset:0;border:0;padding:0;background:none;cursor:pointer;pointer-events:auto}.st-who.on .st-hit{display:block}
-[data-p=window]>.st-hit{clip-path:polygon(14% 5%,38% 5%,40% 25%,56% 28%,72% 45%,100% 52%,98% 62%,66% 62%,56% 69%,30% 66%,14% 50%,6% 42%)}
-[data-p=desk]>.st-hit{clip-path:polygon(28% 2%,54% 2%,60% 22%,58% 34%,88% 40%,88% 48%,60% 52%,88% 56%,88% 86%,64% 86%,60% 58%,22% 48%,20% 38%)}
-[data-p=table]>.st-hit,[data-p=input]>.st-hit{clip-path:polygon(6% 6%,30% 16%,56% 16%,70% 2%,76% 20%,68% 40%,76% 74%,76% 90%,12% 90%,8% 76%,22% 40%,6% 24%)}
+.st-hit {
+  display: none;
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.st-who.on .st-hit {
+  display: block;
+}
+[data-p='window'] > .st-hit {
+  clip-path: polygon(
+    14% 5%,
+    38% 5%,
+    40% 25%,
+    56% 28%,
+    72% 45%,
+    100% 52%,
+    98% 62%,
+    66% 62%,
+    56% 69%,
+    30% 66%,
+    14% 50%,
+    6% 42%
+  );
+}
+[data-p='desk'] > .st-hit {
+  clip-path: polygon(
+    28% 2%,
+    54% 2%,
+    60% 22%,
+    58% 34%,
+    88% 40%,
+    88% 48%,
+    60% 52%,
+    88% 56%,
+    88% 86%,
+    64% 86%,
+    60% 58%,
+    22% 48%,
+    20% 38%
+  );
+}
+[data-p='table'] > .st-hit,
+[data-p='input'] > .st-hit {
+  clip-path: polygon(
+    6% 6%,
+    30% 16%,
+    56% 16%,
+    70% 2%,
+    76% 20%,
+    68% 40%,
+    76% 74%,
+    76% 90%,
+    12% 90%,
+    8% 76%,
+    22% 40%,
+    6% 24%
+  );
+}
 /* 冬日限定皮肤：结霜的玻璃、积雪、圣诞红 */
-.xm{--ink:#2c1f1f;--dim:#75615d;--panel:#f7f2ec;--panel2:rgba(255,253,250,.90);--line:rgba(120,70,60,.24);--gold:#b5813a;--wine:#ab2230;--wine2:#8b1924;--rose:rgba(171,34,48,.09);--veil:250,246,241;--code:rgba(252,248,243,.93);--shadow:rgba(90,50,40,.20);--dg:#fffdf8;--do:#6d5550;--dy:#d9a95a;--dh:#6b4a3a;--dh2:#3a2620;--dt:rgba(120,70,60,.16);--snow:#fff;--snow2:#d9e4ee;--side:url(../assets/side-day.webp);color-scheme:light;color:var(--ink)}
-.xm[data-t=night]{--ink:#f7ece3;--dim:#c4aca4;--panel:#1d191f;--panel2:rgba(38,27,30,.88);--line:rgba(255,220,195,.17);--gold:#eab467;--wine:#b32635;--wine2:#8c1a27;--rose:rgba(255,200,180,.09);--veil:24,16,19;--code:rgba(20,14,17,.92);--shadow:rgba(0,0,0,.45);--dg:#f6efe8;--do:#3a2a2c;--dy:#e0b066;--dh:#8a634c;--dh2:#2c1c18;--dt:rgba(255,225,205,.16);--side:url(../assets/side-night.webp);--snow:#eef4fb;--snow2:#a9bfd4;color-scheme:dark}
-.xm *{box-sizing:border-box}
-.xm button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-.xm :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.xm {
+  --ink: #2c1f1f;
+  --dim: #75615d;
+  --panel: #f7f2ec;
+  --panel2: rgba(255, 253, 250, 0.9);
+  --line: rgba(120, 70, 60, 0.24);
+  --gold: #b5813a;
+  --wine: #ab2230;
+  --wine2: #8b1924;
+  --rose: rgba(171, 34, 48, 0.09);
+  --veil: 250, 246, 241;
+  --code: rgba(252, 248, 243, 0.93);
+  --shadow: rgba(90, 50, 40, 0.2);
+  --dg: #fffdf8;
+  --do: #6d5550;
+  --dy: #d9a95a;
+  --dh: #6b4a3a;
+  --dh2: #3a2620;
+  --dt: rgba(120, 70, 60, 0.16);
+  --snow: #fff;
+  --snow2: #d9e4ee;
+  --side: url(../assets/side-day.webp);
+  color-scheme: light;
+  color: var(--ink);
+}
+.xm[data-t='night'] {
+  --ink: #f7ece3;
+  --dim: #c4aca4;
+  --panel: #1d191f;
+  --panel2: rgba(38, 27, 30, 0.88);
+  --line: rgba(255, 220, 195, 0.17);
+  --gold: #eab467;
+  --wine: #b32635;
+  --wine2: #8c1a27;
+  --rose: rgba(255, 200, 180, 0.09);
+  --veil: 24, 16, 19;
+  --code: rgba(20, 14, 17, 0.92);
+  --shadow: rgba(0, 0, 0, 0.45);
+  --dg: #f6efe8;
+  --do: #3a2a2c;
+  --dy: #e0b066;
+  --dh: #8a634c;
+  --dh2: #2c1c18;
+  --dt: rgba(255, 225, 205, 0.16);
+  --side: url(../assets/side-night.webp);
+  --snow: #eef4fb;
+  --snow2: #a9bfd4;
+  color-scheme: dark;
+}
+.xm * {
+  box-sizing: border-box;
+}
+.xm button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.xm :focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
 /* 侧边栏：结霜的玻璃，霜从上往下长 */
-.xm-side{background:var(--panel) var(--side) top/265px 893px no-repeat;border-right:1px solid var(--line);position:absolute;inset:0 auto 0 0;width:265px;overflow:hidden;transition:transform .35s cubic-bezier(.3,.7,.2,1);z-index:4}
-.xm-side.shut{transform:translateX(-101%);visibility:hidden;transition:transform .35s,visibility 0s .35s}
-.xm-body{position:absolute;inset:158px 14px 16px;display:flex;flex-direction:column;gap:2px;overflow:auto;scrollbar-width:none;font-size:14px;z-index:1}
-.xm-brand{font-size:19px;font-weight:650;padding:0 8px 8px}
-.xm-row{display:flex;align-items:center;gap:10px;width:100%;min-height:34px;padding:5px 10px;border-radius:9px;text-align:left;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.xm-row:hover{background:var(--rose)}.xm-row svg{flex:none;width:17px;height:17px;color:var(--dim)}
-.xm-row.on{color:#fff;background:linear-gradient(var(--wine),var(--wine2));}.xm-row.on svg{color:#fff}
-.xm-sub{padding-left:37px;color:var(--dim)}
-.xm-cap{color:var(--dim);font-size:13px;padding:12px 10px 4px;display:flex;align-items:center;gap:8px}.xm-cap::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
-.xm-card{margin-top:auto;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13px}
-.xm-dragon{display:block;width:100%;height:auto;margin-top:4px;overflow:visible}.xm-dragon .ey{transform-origin:16px 11px;animation:dblink 7s infinite}@keyframes dblink{0%,96%,100%{transform:scaleY(1)}98%{transform:scaleY(.1)}}
-.xm-me{display:flex;align-items:center;gap:10px;padding:10px 8px 0;font-size:14px}.xm-me span{width:26px;height:26px;border-radius:50%;background:var(--wine);color:#fff;display:grid;place-content:center;font-size:12px;position:relative}
+.xm-side {
+  background: var(--panel) var(--side) top/265px 893px no-repeat;
+  border-right: 1px solid var(--line);
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 265px;
+  overflow: hidden;
+  transition: transform 0.35s cubic-bezier(0.3, 0.7, 0.2, 1);
+  z-index: 4;
+}
+.xm-side.shut {
+  transform: translateX(-101%);
+  visibility: hidden;
+  transition:
+    transform 0.35s,
+    visibility 0s 0.35s;
+}
+.xm-body {
+  position: absolute;
+  inset: 158px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: auto;
+  scrollbar-width: none;
+  font-size: 14px;
+  z-index: 1;
+}
+.xm-brand {
+  font-size: 19px;
+  font-weight: 650;
+  padding: 0 8px 8px;
+}
+.xm-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 34px;
+  padding: 5px 10px;
+  border-radius: 9px;
+  text-align: left;
+  position: relative;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.xm-row:hover {
+  background: var(--rose);
+}
+.xm-row svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  color: var(--dim);
+}
+.xm-row.on {
+  color: #fff;
+  background: linear-gradient(var(--wine), var(--wine2));
+}
+.xm-row.on svg {
+  color: #fff;
+}
+.xm-sub {
+  padding-left: 37px;
+  color: var(--dim);
+}
+.xm-cap {
+  color: var(--dim);
+  font-size: 13px;
+  padding: 12px 10px 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.xm-cap::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--line), transparent);
+}
+.xm-card {
+  margin-top: auto;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 13px;
+}
+.xm-dragon {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 4px;
+  overflow: visible;
+}
+.xm-dragon .ey {
+  transform-origin: 16px 11px;
+  animation: dblink 7s infinite;
+}
+@keyframes dblink {
+  0%,
+  96%,
+  100% {
+    transform: scaleY(1);
+  }
+  98% {
+    transform: scaleY(0.1);
+  }
+}
+.xm-me {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px 0;
+  font-size: 14px;
+}
+.xm-me span {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--wine);
+  color: #fff;
+  display: grid;
+  place-content: center;
+  font-size: 12px;
+  position: relative;
+}
 /* 顶栏、按钮 */
-.xm-ic{width:36px;height:36px;border-radius:10px!important;display:grid;place-content:center;background:var(--panel2)!important;border:1px solid var(--line)!important}.xm-ic svg{width:18px;height:18px}
-.xm-seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:3px;font-size:14px}.xm-seg button{padding:4px 18px;border-radius:16px}.xm-seg .on{background:var(--wine);color:#fff}
+.xm-ic {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px !important;
+  display: grid;
+  place-content: center;
+  background: var(--panel2) !important;
+  border: 1px solid var(--line) !important;
+}
+.xm-ic svg {
+  width: 18px;
+  height: 18px;
+}
+.xm-seg {
+  display: flex;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 3px;
+  font-size: 14px;
+}
+.xm-seg button {
+  padding: 4px 18px;
+  border-radius: 16px;
+}
+.xm-seg .on {
+  background: var(--wine);
+  color: #fff;
+}
 /* 消息 */
-.xm-veil{position:absolute;top:0;bottom:0;left:0;pointer-events:none;transition:width .35s,opacity .4s}
-.xm-msgs{font-size:15px;line-height:1.7;display:flex;flex-direction:column;gap:14px}
-.xm-u{align-self:flex-end;max-width:86%;background:linear-gradient(var(--wine),var(--wine2));color:#fff;padding:8px 14px;border-radius:16px 16px 4px 16px}
-.xm-a{overflow-wrap:anywhere;align-self:flex-start;max-width:100%;background:var(--panel2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);padding:9px 14px;border-radius:4px 16px 16px 16px}
-.xm-code{align-self:flex-start;max-width:100%;background:var(--code);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0;overflow-x:auto;font:13px/1.65 ui-monospace,Menlo,monospace;white-space:pre}
-.xm-ask{background:var(--panel2);border:1px solid var(--gold);border-radius:12px;padding:12px 14px}.xm-ask div{display:flex;gap:8px;margin-top:10px}.xm-ask button{padding:6px 18px;border-radius:9px;border:1px solid var(--line)}.xm-ask .ok{background:var(--wine);color:#fff;border-color:transparent}
+.xm-veil {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+  transition:
+    width 0.35s,
+    opacity 0.4s;
+}
+.xm-msgs {
+  font-size: 15px;
+  line-height: 1.7;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.xm-u {
+  align-self: flex-end;
+  max-width: 86%;
+  background: linear-gradient(var(--wine), var(--wine2));
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 16px 16px 4px 16px;
+}
+.xm-a {
+  overflow-wrap: anywhere;
+  align-self: flex-start;
+  max-width: 100%;
+  background: var(--panel2);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--line);
+  padding: 9px 14px;
+  border-radius: 4px 16px 16px 16px;
+}
+.xm-code {
+  align-self: flex-start;
+  max-width: 100%;
+  background: var(--code);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin: 0;
+  overflow-x: auto;
+  font:
+    13px/1.65 ui-monospace,
+    Menlo,
+    monospace;
+  white-space: pre;
+}
+.xm-ask {
+  background: var(--panel2);
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.xm-ask div {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.xm-ask button {
+  padding: 6px 18px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+}
+.xm-ask .ok {
+  background: var(--wine);
+  color: #fff;
+  border-color: transparent;
+}
 /* 输入框：顶上积了一层雪 */
-.xm-in{position:absolute;background:var(--panel2);border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px var(--shadow);padding:14px 18px;transition:left .35s,width .35s;z-index:3}
-.xm-in input{width:100%;border:0;background:none;font:inherit;font-size:16px;color:inherit;outline:0}.xm-in input::placeholder{color:var(--dim)}
-.xm-in .r{position:absolute;left:18px;right:14px;bottom:11px;display:flex;align-items:center;gap:14px;font-size:14px;color:var(--dim)}
-.xm-in .go{margin-left:auto;width:34px;height:34px;border-radius:50%;background:var(--wine);color:#fff;display:grid;place-content:center}.xm-in .go:disabled{opacity:.45}
-.xm-snow{position:absolute;left:12px;width:calc(100% - 24px);top:-12px;height:28px;overflow:visible;pointer-events:none}
-.xm-right{position:absolute;inset:0 0 0 auto;width:300px;background:var(--panel);border-left:1px solid var(--line);padding:64px 22px;font-size:14px;color:var(--dim);z-index:4}
-@media (prefers-reduced-motion:reduce){.xm *{transition:none!important;animation:none!important}}
+.xm-in {
+  position: absolute;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 10px 30px var(--shadow);
+  padding: 14px 18px;
+  transition:
+    left 0.35s,
+    width 0.35s;
+  z-index: 3;
+}
+.xm-in input {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 16px;
+  color: inherit;
+  outline: 0;
+}
+.xm-in input::placeholder {
+  color: var(--dim);
+}
+.xm-in .r {
+  position: absolute;
+  left: 18px;
+  right: 14px;
+  bottom: 11px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  color: var(--dim);
+}
+.xm-in .go {
+  margin-left: auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--wine);
+  color: #fff;
+  display: grid;
+  place-content: center;
+}
+.xm-in .go:disabled {
+  opacity: 0.45;
+}
+.xm-snow {
+  position: absolute;
+  left: 12px;
+  width: calc(100% - 24px);
+  top: -12px;
+  height: 28px;
+  overflow: visible;
+  pointer-events: none;
+}
+.xm-right {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 300px;
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+  padding: 64px 22px;
+  font-size: 14px;
+  color: var(--dim);
+  z-index: 4;
+}
+@media (prefers-reduced-motion: reduce) {
+  .xm * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
 
 </style></head><body>
 <div id="lab">
@@ -114,13 +621,30 @@ const SPOT = {
   desk:   { x: .76510, y: .46204, w: .15521, clear: .7651, right: .9026 }, // right = 手，尾巴尖允许被裁
   table:  { x: .51550, y: .28230, w: .26790, clear: .5155, right: .7834 },
 };
-const L = { pad: 32, gap: 14, textMax: 655, textMinBig: 390, textMinMid: 400, big: 1000, mid: 680, inputH: 96, inputBottom: 22, leanMax: 460, leanMin: 180, leanSmall: 150, leanRatio: 864 / 812 };
+const L = {
+  pad: 32,                  // 文字、输入框离边多远
+  gap: 14,                  // 文字离她多远
+  textMax: 655,             // 文字最宽
+  textMinBig: 390,          // 文字最窄，窗口大的时候
+  textMinMid: 400,          // 文字最窄，窗口中等的时候
+  big: 1000,                // 剩余宽度到这么多算大：趴桌子
+  mid: 680,                 // 到这么多算中等：趴输入框
+  inputH: 96,
+  inputBottom: 22,
+  leanMax: 460,             // 趴输入框的她最宽、最窄、小窗口里多宽
+  leanMin: 180,
+  leanSmall: 150,
+  leanRatio: 864 / 812,     // 图的高比宽
+};
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 
 function layout({ W, H, side = 0, right = 0, home = false }) {
   const VR = W - right, main = VR - side;                  // VR：右边能看到哪
-  const iw = Math.max(W, H * IMG), ih = iw / IMG, oy = (H - ih) * .7;
-  const lo = VR - iw, x0 = side + L.pad;                   // lo：再往左挪，右边就露底了
+  const iw = Math.max(W, H * IMG);                         // iw、ih：房间图放大到多大
+  const ih = iw / IMG;
+  const oy = (H - ih) * .7;
+  const lo = VR - iw;                                      // lo：再往左挪，右边就露底了
+  const x0 = side + L.pad;                                 // x0：文字最靠左能到哪
   let tier = main >= L.big ? 'big' : main >= L.mid ? 'mid' : 'small';
   const can = { window: false, desk: false, table: false, input: false, small: false };
   let ox = clamp(0, lo, side);
@@ -132,33 +656,63 @@ function layout({ W, H, side = 0, right = 0, home = false }) {
   }
   if (tier !== 'small') {
     if (!can.desk) {
-      const min = Math.max(lo, x0 + L.textMinMid + L.gap - SPOT.window.clear * iw), max = Math.min(side, VR + 6 - SPOT.window.right * iw);
-      if (min <= max) { ox = clamp(0, min, max); can.window = true; } else tier = 'small';
+      const min = Math.max(lo, x0 + L.textMinMid + L.gap - SPOT.window.clear * iw);
+      const max = Math.min(side, VR + 6 - SPOT.window.right * iw);
+      if (min <= max) {
+        ox = clamp(0, min, max);
+        can.window = true;
+      } else {
+        tier = 'small';
+      }
     } else can.window = true;
   }
   let text;
   if (tier === 'small') {
-    const w = Math.min(L.textMax, main - L.pad), x = side + (main - w) / 2;
-    text = { x, w }; can.small = true; ox = clamp(side + main / 2 - .58 * iw, lo, side);
+    const w = Math.min(L.textMax, main - L.pad);
+    text = { x: side + (main - w) / 2, w };
+    can.small = true;
+    ox = clamp(side + main / 2 - .58 * iw, lo, side);
   } else {
-    const end = SPOT.window.clear * iw + ox - L.gap, w = Math.min(L.textMax, end - x0);
+    const end = SPOT.window.clear * iw + ox - L.gap;
+    const w = Math.min(L.textMax, end - x0);
     text = { x: x0 + Math.max(0, (end - x0 - w) / 2), w };
-    const tb = SPOT.table;
-    can.table = tier === 'big' && tb.clear * iw + ox >= text.x + text.w && tb.right * iw + ox <= VR;
+    const { clear, right: edge } = SPOT.table;
+    can.table = tier === 'big' && clear * iw + ox >= text.x + text.w && edge * iw + ox <= VR;
   }
   const pad = tier === 'small' ? 16 : L.pad;
   const composer = { x: side + pad, w: main - pad * 2, h: L.inputH, y: H - L.inputBottom - L.inputH };
   // 趴输入框：用文字右边剩下的空
-  const room = VR - 12 - (text.x + text.w) - 8, leanW = tier === 'small' ? L.leanSmall : Math.min(L.leanMax, room, (composer.y - 60) / L.leanRatio);
+  const room = VR - 12 - (text.x + text.w) - 8;
+  const leanW = tier === 'small' ? L.leanSmall : Math.min(L.leanMax, room, (composer.y - 60) / L.leanRatio);
+  const leanH = leanW * L.leanRatio;
   can.input = tier !== 'small' && leanW >= L.leanMin;
-  const lean = { w: leanW, h: leanW * L.leanRatio, x: VR - (tier === 'small' ? 20 : 12) - leanW, y: composer.y - leanW * L.leanRatio + leanW * .10 };
-  if (home && tier !== 'small') ox = clamp(side + main / 2 - (can.desk ? .6275 : .56) * iw, lo, Math.min(side, can.desk ? VR - 10 - SPOT.desk.right * iw : side));
-  const box = p => p === 'input' || p === 'small' ? { ...lean } : { x: SPOT[p].x * iw + ox, y: SPOT[p].y * ih + oy, w: SPOT[p].w * iw };
-  return { tier, main, room: { x: ox, y: oy, w: iw, h: ih }, text, composer, can, lean, box, foot: tier === 'small' ? lean.h : 0 };
+  const lean = {
+    w: leanW,
+    h: leanH,
+    x: VR - (tier === 'small' ? 20 : 12) - leanW,
+    y: composer.y - leanH + leanW * .10,
+  };
+  if (home && tier !== 'small') {
+    const center = side + main / 2 - (can.desk ? .6275 : .56) * iw;
+    const max = can.desk ? Math.min(side, VR - 10 - SPOT.desk.right * iw) : side;
+    ox = clamp(center, lo, max);
+  }
+  // 她在某个位置时，占窗口里的哪一块
+  const box = place => {
+    if (place === 'input' || place === 'small') return { ...lean };
+    const spot = SPOT[place];
+    return { x: spot.x * iw + ox, y: spot.y * ih + oy, w: spot.w * iw };
+  };
+  const foot = tier === 'small' ? lean.h : 0;
+  return { tier, main, room: { x: ox, y: oy, w: iw, h: ih }, text, composer, can, lean, box, foot };
 }
 // 大脑说去哪，这里翻译成真正露面的位置。看不见的地方不许去。
 function resolve(l, place, waiting) {
-  if (place === 'near') return l.can.table ? 'table' : l.can.input ? 'input' : waiting ? 'small' : l.can.window ? 'window' : null;
+  if (place === 'near') {
+    if (l.can.table) return 'table';
+    if (l.can.input) return 'input';
+    if (waiting) return 'small';
+  }
   if (place === 'desk' && l.can.desk) return 'desk';
   return l.can.window ? 'window' : null;
 }
@@ -197,11 +751,20 @@ class Brain {
   // 点她：不在面前就过来，在面前就回去。不算次数
   poke(now) {
     if (this.place === 'near') {
-      this.called = false; this.visitUntil = null; this.quietSince = null; this.lastVisit = now;   // 刚被点走，别马上又来
-      const busy = this._busy(now); return void this._go(busy ? 'desk' : 'window', '你点了她，回去了');
+      this.called = false;
+      this.visitUntil = null;
+      this.quietSince = null;
+      this.lastVisit = now;   // 刚被点走，别马上又来
+      return void this._go(this._busy(now) ? 'desk' : 'window', '你点了她，回去了');
     }
-    if (this._busy(now)) { this.visitUntil = now + this.c.visitStayMs; return void this._go('near', '你点了她（还在干活，待一会儿）'); }
-    this.called = true; this.visitUntil = null; this.quietSince = null; this._go('near', '你点了她');
+    if (this._busy(now)) {
+      this.visitUntil = now + this.c.visitStayMs;
+      return void this._go('near', '你点了她（还在干活，待一会儿）');
+    }
+    this.called = true;
+    this.visitUntil = null;
+    this.quietSince = null;
+    this._go('near', '你点了她');
   }
   _busy(now) { return this.runStart !== null && now - this.runStart >= this.c.longWorkMs; }
   open(now, day) {
@@ -224,8 +787,12 @@ class Brain {
     this.runStart = null; this.waiting = false; this.wasWorking = false;
     if (this.place === 'desk') this.quietSince = now;
     if (!long) return;
-    if (this.awaySince !== null) this.missedDone = true;
-    else if (!this._visit(now, '活干完了，拿给你看') && this.place === 'desk') this.out.gesture('smile', '活干完了（刚来过，不再过来）');
+    if (this.awaySince !== null) {
+      this.missedDone = true;
+      return;
+    }
+    const came = this._visit(now, '活干完了，拿给你看');
+    if (!came && this.place === 'desk') this.out.gesture('smile', '活干完了（刚来过，不再过来）');
   }
   needInput(now) {
     if (this.waiting) return;
@@ -235,12 +802,20 @@ class Brain {
   }
   inputGiven(now) {
     if (!this.waiting) return;
-    this.waiting = false; this.runStart = now; if (this.called) return; this.visitUntil = null; if (this.place === 'near') this.lastVisit = now;
+    this.waiting = false;
+    this.runStart = now;
+    if (this.called) return;
+    this.visitUntil = null;
+    if (this.place === 'near') this.lastVisit = now;
     this._go(this.wasWorking ? 'desk' : 'window', this.wasWorking ? '你确认了，接着干' : '你确认了');
   }
   // 你切到了别的聊天：之前那边忙不忙不算数，不当成“活干完了”
   switched(now, busy = false) {
-    this._release(now); this.waiting = false; this.wasWorking = false; this.missedDone = false; this.runStart = busy ? now : null;
+    this._release(now);
+    this.waiting = false;
+    this.wasWorking = false;
+    this.missedDone = false;
+    this.runStart = busy ? now : null;
     this.quietSince = this.place === 'desk' && !busy ? now : null;
   }
   leave(now) { if (this.awaySince === null) this.awaySince = now; }
@@ -251,7 +826,9 @@ class Brain {
     if (this.waiting) return void this._visit(now, '在等你确认', { force: true, until: Infinity });
     if (this.runStart !== null) return;           // 还在忙，不打断
     const why = done ? '活干完了，等你回来看' : gone >= this.c.longAwayMs ? '好久不见' : null;
-    if (why && !this._visit(now, why) && done && this.place === 'desk') this.out.gesture('smile', '活干完了（刚来过，不再过来）');
+    if (!why) return;
+    const came = this._visit(now, why);
+    if (!came && done && this.place === 'desk') this.out.gesture('smile', '活干完了（刚来过，不再过来）');
   }
   tick(now) {
     if (this.called && !this.waiting && this._busy(now)) { this.called = false; this._go('desk', '连续忙了 20 秒以上'); }
@@ -261,190 +838,703 @@ class Brain {
       this._go(busy ? 'desk' : 'window', busy ? '连续忙了 20 秒以上' : '看过你了，回去喝咖啡');
     }
     if (this.place === 'window' && this._busy(now)) this._go('desk', '连续忙了 20 秒以上');
-    if (this.quietSince !== null && this.place === 'desk' && this.awaySince === null && now - this.quietSince >= this.c.backToWindowMs) {
-      this.quietSince = null; this._go('window', '闲了一分钟，回去喝咖啡');
+    const idleAtDesk = this.quietSince !== null && this.place === 'desk' && this.awaySince === null;
+    if (idleAtDesk && now - this.quietSince >= this.c.backToWindowMs) {
+      this.quietSince = null;
+      this._go('window', '闲了一分钟，回去喝咖啡');
     }
     if (this.glanceAt !== null && now >= this.glanceAt) {
-      this.glanceAt = null; if (this.place === 'window' && this.awaySince === null) this.out.gesture('glance', '偶尔看你一眼');
+      this.glanceAt = null;
+      if (this.place === 'window' && this.awaySince === null) this.out.gesture('glance', '偶尔看你一眼');
     }
   }
 }
 
 
 // 瞬移：原地炸开一圈雪花和雪团，挡住切换
+const FULL_TURN = 6.283;
+const MAX_FRAME_MS = 50;   // 卡了一下再回来，也不让雪花一次飞太远
+const jitter = (base, extra) => base + Math.random() * extra;
+
 class SnowBurst {
-  constructor(cv) { this.cv = cv; this.g = cv.getContext('2d'); this.p = []; this.on = false; }
-  burst(x, y, r) {
-    for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283 + Math.random() * .3; this.p.push({ k: 0, x, y, a, d: r * (.15 + Math.random() * .25), v: r * (.9 + Math.random() * .35), s: r * (.2 + Math.random() * .16), t: 0, l: 620 + Math.random() * 180 }); }
-    // 中间补一层雪团，否则会看见她凭空消失
-    for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; this.p.push({ k: 0, x, y, a, d: r * (i % 2 ? .1 : .42), v: r * .22, s: r * .62, t: 0, l: 520 + Math.random() * 120 }); }
-    for (let i = 0; i < 26; i++) { const a = Math.random() * 6.283; this.p.push({ k: 1, x, y, a, d: 0, v: r * (1 + Math.random() * .9), s: r * (.05 + Math.random() * .08), q: Math.random() * 3, t: 0, l: 900 + Math.random() * 700 }); }
-    if (!this.on) { this.on = true; this.last = performance.now(); requestAnimationFrame(t => this.step(t)); }
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.g = canvas.getContext('2d');
+    this.flying = [];
+    this.running = false;
   }
-  flake(s) { const g = this.g; g.beginPath(); for (let k = 0; k < 6; k++) { const c = Math.cos(k * 1.0472), n = Math.sin(k * 1.0472), L = (u, v) => g.lineTo(u * c - v * n, u * n + v * c), M = (u, v) => g.moveTo(u * c - v * n, u * n + v * c); M(0, 0); L(s, 0); M(s * .55, 0); L(s * .85, s * .28); M(s * .55, 0); L(s * .85, -s * .28); } g.stroke(); }
-  step(t) {
-    const g = this.g, w = this.cv.clientWidth, h = this.cv.clientHeight, dp = Math.min(devicePixelRatio || 1, 2), dt = Math.min(t - this.last, 50); this.last = t;
-    if (this.cv.width !== Math.round(w * dp) || this.cv.height !== Math.round(h * dp)) { this.cv.width = Math.round(w * dp); this.cv.height = Math.round(h * dp); }
-    g.setTransform(dp, 0, 0, dp, 0, 0); g.clearRect(0, 0, w, h); g.lineCap = 'round';
-    this.p = this.p.filter(p => (p.t += dt) < p.l);
-    for (const p of this.p) {
-      const u = p.t / p.l, e = 1 - (1 - u) ** 3, d = p.d + p.v * e, x = p.x + Math.cos(p.a) * d, y = p.y + Math.sin(p.a) * d + (p.k ? 40 * u * u : 0);
-      if (p.k) { g.save(); g.translate(x, y); g.rotate(p.q + u * 2); g.globalAlpha = 1 - u * u; g.strokeStyle = '#fff'; g.lineWidth = Math.max(1, p.s * .16); this.flake(p.s); g.restore(); }
-      else { const s = p.s * (u < .2 ? .6 + u * 2 : 1 - (u - .2) * .9); g.globalAlpha = (1 - u) ** 1.3; const q = g.createRadialGradient(x, y, 0, x, y, s); q.addColorStop(0, '#fff'); q.addColorStop(.55, 'rgba(240,248,255,.92)'); q.addColorStop(1, 'rgba(214,232,250,0)'); g.fillStyle = q; g.beginPath(); g.arc(x, y, s, 0, 6.283); g.fill(); }
+
+  // x、y 是中心，r 是她大概多大。每一片：angle 往哪飞，from 从多远开始，travel 飞多远，life 活多久
+  burst(x, y, r) {
+    for (let i = 0; i < 16; i++) {
+      this.flying.push({
+        kind: 'puff', x, y, age: 0,
+        angle: jitter(i / 16 * FULL_TURN, .3),
+        from: r * jitter(.15, .25),
+        travel: r * jitter(.9, .35),
+        size: r * jitter(.2, .16),
+        life: jitter(620, 180),
+      });
     }
+    // 中间补一层雪团，否则会看见她凭空消失
+    for (let i = 0; i < 12; i++) {
+      this.flying.push({
+        kind: 'puff', x, y, age: 0,
+        angle: i / 12 * FULL_TURN,
+        from: r * (i % 2 ? .1 : .42),
+        travel: r * .22,
+        size: r * .62,
+        life: jitter(520, 120),
+      });
+    }
+    for (let i = 0; i < 26; i++) {
+      this.flying.push({
+        kind: 'flake', x, y, age: 0,
+        angle: Math.random() * FULL_TURN,
+        from: 0,
+        travel: r * jitter(1, .9),
+        size: r * jitter(.05, .08),
+        spin: Math.random() * 3,
+        life: jitter(900, 700),
+      });
+    }
+    if (this.running) return;
+    this.running = true;
+    this.last = performance.now();
+    requestAnimationFrame(t => this.step(t));
+  }
+
+  step(t) {
+    const { g, canvas } = this;
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    const elapsed = Math.min(t - this.last, MAX_FRAME_MS);
+    this.last = t;
+    this._fitCanvas(width, height);
+    g.clearRect(0, 0, width, height);
+    g.lineCap = 'round';
+
+    this.flying = this.flying.filter(piece => (piece.age += elapsed) < piece.life);
+    for (const piece of this.flying) this._drawPiece(piece);
     g.globalAlpha = 1;
-    if (this.p.length) requestAnimationFrame(t => this.step(t)); else { this.on = false; g.clearRect(0, 0, w, h); }
+
+    if (this.flying.length) {
+      requestAnimationFrame(next => this.step(next));
+    } else {
+      this.running = false;
+      g.clearRect(0, 0, width, height);
+    }
+  }
+
+  _fitCanvas(width, height) {
+    const { canvas } = this;
+    const scale = Math.min(devicePixelRatio || 1, 2);
+    const w = Math.round(width * scale);
+    const h = Math.round(height * scale);
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    this.g.setTransform(scale, 0, 0, scale, 0, 0);
+  }
+
+  _drawPiece(piece) {
+    const u = piece.age / piece.life;                       // 走了几成，0 到 1
+    const distance = piece.from + piece.travel * (1 - (1 - u) ** 3);   // 先快后慢
+    const fall = piece.kind === 'flake' ? 40 * u * u : 0;
+    const x = piece.x + Math.cos(piece.angle) * distance;
+    const y = piece.y + Math.sin(piece.angle) * distance + fall;
+    if (piece.kind === 'flake') this._drawFlake(piece, x, y, u);
+    else this._drawPuff(piece, x, y, u);
+  }
+
+  _drawFlake({ size, spin }, x, y, u) {
+    const { g } = this;
+    g.save();
+    g.translate(x, y);
+    g.rotate(spin + u * 2);
+    g.globalAlpha = 1 - u * u;
+    g.strokeStyle = '#fff';
+    g.lineWidth = Math.max(1, size * .16);
+    this._traceFlake(size);
+    g.restore();
+  }
+
+  // 六根枝，每根上面分两个小叉
+  _traceFlake(s) {
+    const { g } = this;
+    g.beginPath();
+    for (let k = 0; k < 6; k++) {
+      const cos = Math.cos(k * 1.0472);
+      const sin = Math.sin(k * 1.0472);
+      const line = (u, v) => g.lineTo(u * cos - v * sin, u * sin + v * cos);
+      const move = (u, v) => g.moveTo(u * cos - v * sin, u * sin + v * cos);
+      move(0, 0);
+      line(s, 0);
+      move(s * .55, 0);
+      line(s * .85, s * .28);
+      move(s * .55, 0);
+      line(s * .85, -s * .28);
+    }
+    g.stroke();
+  }
+
+  _drawPuff(piece, x, y, u) {
+    const { g } = this;
+    const size = piece.size * (u < .2 ? .6 + u * 2 : 1 - (u - .2) * .9);   // 先胀开，再慢慢缩
+    const white = g.createRadialGradient(x, y, 0, x, y, size);
+    white.addColorStop(0, '#fff');
+    white.addColorStop(.55, 'rgba(240,248,255,.92)');
+    white.addColorStop(1, 'rgba(214,232,250,0)');
+    g.globalAlpha = (1 - u) ** 1.3;
+    g.fillStyle = white;
+    g.beginPath();
+    g.arc(x, y, size, 0, FULL_TURN);
+    g.fill();
   }
 }
+
 
 // 进度条：一条 Q 版长条龙。尾巴在左边不动，身子随进度变长，头就是进度走到的位置。
 const DRAGON = { h: 40, head: 34, tail: 14, y: 27 };
-function dragonGeo(p, w) {                      // p: 0~1，w: 总宽。返回尾巴和脖子的位置
-  const c = Math.min(Math.max(p, 0), 1), x0 = DRAGON.tail, end = w - DRAGON.head + 6;
-  return { x0, x1: x0 + (end - x0) * c, right: x0 + (end - x0) * c + DRAGON.head - 6 };
+
+// p: 0~1，w: 总宽。返回尾巴和脖子的位置
+function dragonGeo(p, w) {
+  const progress = Math.min(Math.max(p, 0), 1);
+  const x0 = DRAGON.tail;
+  const end = w - DRAGON.head + 6;
+  const x1 = x0 + (end - x0) * progress;
+  return { x0, x1, right: x1 + DRAGON.head - 6 };
 }
+
+const svgPoint = (x, y) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+
+// 身子的中线和粗细
+function dragonSpine(x0, x1) {
+  const length = x1 - x0;
+  const waves = Math.max(1, Math.round(length / 23));
+  const step = length / waves || 1;
+  const height = length < 6 ? 0 : 1;                     // 太短就不扭
+  const swing = Math.min(3.2, step * .16);
+  const middle = x => DRAGON.y + Math.sin((x - x0) / step * Math.PI) * -swing * height;
+  // 尾巴尖细，往前慢慢变粗
+  const half = x => 1.3 + 3.8 * Math.min(1, Math.max(0, (x - x0) / 26)) ** .8;
+  const points = [];
+  for (let x = x0; x <= x1 + .01; x += Math.max(.5, length / 60)) points.push([x, middle(x)]);
+  return { x0, x1, middle, half, points };
+}
+
+function dragonBody({ points, half }) {
+  const edge = side => points.map(([x, y]) => svgPoint(x, y + side * half(x)));
+  return `M${edge(-1).join('L')}L${edge(1).reverse().join('L')}z`;
+}
+
+function dragonFins({ x0, x1, middle, half }) {
+  let d = '';
+  for (let x = x0 + 15; x < x1 - 5; x += 6.5) {
+    d += `M${x - 2.6} ${middle(x) - half(x) + .5}q.6-4.6 -.6-5.4q3.800.8 5 5.4z`;
+  }
+  return d;
+}
+
+function dragonBelly({ x0, x1, middle }) {
+  let d = '';
+  for (let x = x0 + 18; x < x1 - 3; x += 4.2) d += `M${x} ${middle(x) + 1.8}l-1 3`;
+  return d;
+}
+
+// 肚子上那条浅色的线
+function dragonStripe({ x0, points }) {
+  const line = points.filter(([x]) => x > x0 + 14).map(([x, y]) => svgPoint(x, y + 3)).join('L');
+  return 'M' + (line || `${x0} ${DRAGON.y}`);
+}
+
+function dragonLegs({ x0, x1, middle }) {
+  if (x1 - x0 <= 44) return '';
+  return [.26, .74].map(at => {
+    const x = x0 + (x1 - x0) * at;
+    const y = middle(x);
+    const leg = `M${x} ${y + 3}q-3.500 2.500-1.500 6.500h5q1-3 .5-6z`;
+    const toes = `M${x - 1} ${y + 9.500}v-1.600M${x + 1.200} ${y + 9.500}v-1.600`;
+    return `<path d="${leg}" fill="var(--dg)" stroke="var(--do)" stroke-width="1.100" stroke-linejoin="round"/>`
+      + `<path d="${toes}" stroke="var(--do)" stroke-width=".8"/>`;
+  }).join('');
+}
+
+function dragonTail(x, y) {
+  const d = `M${x + 3} ${y + .5}C${x - 3} ${y + 1} ${x - 9} ${y - 1} ${x - 12} ${y - 7}`
+    + 'c2.500 1 4.500 1 6 .3-2-2-2.800-4.500-2-7.800 2 2.300 4.200 3 6.200 3'
+    + '-.6-1.800-.4-3.300.6-4.800 1.600 4.500 5.200 6 5.200 13z';
+  return `<path d="${d}" fill="#fff" stroke="var(--do)" stroke-width="1.100" stroke-linejoin="round"/>`;
+}
+
+const DRAGON_HORNS = 'M9 3C7 0 6-3 6.500-6M7.200-1.500C5-2 3.500-3.500 3-5.500'
+  + 'M15 2.500c-.5-3 0-6 2-8.500M15.300-2.500c2 0 3.500-1 4.500-2.800';
+
+// 头是固定的一张小画，只挪位置
+const DRAGON_HEAD = `
+<!-- 后脑的毛 -->
+<path d="M4 6C-1 7-3 11-2 15c1.500-1.500 2.500-1.500 3.500-1-1.500 2-1.500 4 0 6 1-1.500 2.500-2 4-1.500z"
+  fill="#fff" stroke="var(--do)" stroke-width="1" stroke-linejoin="round"/>
+<!-- 角：先画粗的深色当描边，再画细的 -->
+<path d="${DRAGON_HORNS}" stroke="var(--dh2)" stroke-width="3.400" fill="none" stroke-linecap="round"/>
+<path d="${DRAGON_HORNS}" stroke="var(--dh)" stroke-width="1.900" fill="none" stroke-linecap="round"/>
+<!-- 脸 -->
+<path d="M3 11C3 5 7 1.500 13 1.500c5.500 0 9 3 10 7 3.500.5 6 2.500 6 5.500 0 3.500-3.500 5.500-8 5.500H12C6.500 19.500 3 16.500 3 11z"
+  fill="var(--dg)" stroke="var(--do)" stroke-width="1.200"/>
+<!-- 刘海 -->
+<path d="M9 2.500c1.500 1 2 2.500 1.500 4.500 1.500-1.200 2.500-2.800 2.800-4.800 1.500 1.200 2 2.600 1.700 4.300 1.600-1 2.700-2.300 3-3.800C15.500.8 11.500.8 9 2.500z"
+  fill="#fff" stroke="var(--do)" stroke-width=".9" stroke-linejoin="round"/>
+<!-- 眼睛，会眨 -->
+<g class="ey">
+<path d="M13.200 10.200h6.600v1.200c0 2.600-1.300 4-3.200 4s-3.400-1.500-3.400-4z" fill="#2a1b1f"/>
+<path d="M14.300 11.300h4.600c0 2-.9 3-2.200 3s-2.300-1-2.400-3z" fill="#d79a3c"/>
+<circle cx="17.900" cy="11.900" r=".9" fill="#fff"/>
+</g>
+<path d="M12.300 10.100h8.200" stroke="#2a1b1f" stroke-width="1.500" stroke-linecap="round"/>
+<!-- 腮红、鼻孔、嘴 -->
+<ellipse cx="11.600" cy="15" rx="2" ry="1.200" fill="#ee9aa0" opacity=".8"/>
+<circle cx="26.300" cy="12" r=".8" fill="var(--do)"/>
+<path d="M22 16.300c1.800.5 3.600.4 5.200-.3" stroke="var(--do)" stroke-width="1.100" fill="none" stroke-linecap="round"/>
+<!-- 胡须 -->
+<path d="M25.500 14.200c3 .2 4.500 2 7 1M25 15.500c2.300 1.500 3.500 3.500 6 3.500"
+  stroke="var(--dy)" stroke-width="1.100" fill="none" stroke-linecap="round"/>`;
+
 function dragonBar(p, w) {
-  const { x0, x1 } = dragonGeo(p, w), Y = DRAGON.y, n = Math.max(1, Math.round((x1 - x0) / 23)), step = (x1 - x0) / n || 1, amp = Math.min(3.2, step * .16);
-  const f = x => Y + Math.sin((x - x0) / step * Math.PI) * -amp * ((x1 - x0) < 6 ? 0 : 1), pts = []; for (let x = x0; x <= x1 + .01; x += Math.max(.5, (x1 - x0) / 60)) pts.push([x, f(x)]);
-  // 身子：尾巴尖细，往前慢慢变粗
-  const half = x => 1.3 + 3.8 * Math.min(1, Math.max(0, (x - x0) / 26)) ** .8, side = (k, g) => pts.map(([x, y]) => `${x.toFixed(1)} ${(y + k * (half(x) + g)).toFixed(1)}`);
-  const body = g => 'M' + side(-1, g).join('L') + 'L' + side(1, g).reverse().join('L') + 'z';
-  let fin = '', belly = '', leg = '';
-  for (let x = x0 + 15; x < x1 - 5; x += 6.5) fin += `M${x - 2.6} ${f(x) - half(x) + .5}q.6-4.6 -.6-5.4q3.800.8 5 5.4z`;
-  for (let x = x0 + 18; x < x1 - 3; x += 4.2) belly += `M${x} ${f(x) + 1.8}l-1 3`;
-  for (const t of [.26, .74]) { const x = x0 + (x1 - x0) * t; if (x1 - x0 > 44) leg += `<path d="M${x} ${f(x) + 3}q-3.500 2.500-1.500 6.500h5q1-3 .5-6z" fill="var(--dg)" stroke="var(--do)" stroke-width="1.100" stroke-linejoin="round"/><path d="M${x - 1} ${f(x) + 9.500}v-1.600M${x + 1.200} ${f(x) + 9.500}v-1.600" stroke="var(--do)" stroke-width=".8"/>`; }
-  const hx = x1 - 4, hy = f(x1) - 13;
-  return `<svg class="xm-dragon" viewBox="0 0 ${w} ${DRAGON.h}" width="${w}" height="${DRAGON.h}" role="img" aria-label="进度 ${Math.round(p * 100)}%">
-<path d="M${x0} ${Y + 1}H${w - 6}" stroke="var(--dt)" stroke-width="5" stroke-linecap="round"/>
-${leg}<path d="${fin}" fill="var(--dy)" stroke="var(--do)" stroke-width=".7" stroke-linejoin="round"/>
-<path d="M${x0 + 3} ${Y + .5}C${x0 - 3} ${Y + 1} ${x0 - 9} ${Y - 1} ${x0 - 12} ${Y - 7}c2.500 1 4.500 1 6 .3-2-2-2.800-4.500-2-7.800 2 2.300 4.200 3 6.200 3-.6-1.800-.4-3.300.6-4.800 1.600 4.500 5.200 6 5.200 13z" fill="#fff" stroke="var(--do)" stroke-width="1.100" stroke-linejoin="round"/>
-<path d="${body(0)}" fill="var(--dg)" stroke="var(--do)" stroke-width="2.200" stroke-linejoin="round" paint-order="stroke"/>
-<path d="M${pts.filter(q => q[0] > x0 + 14).map(([x, y]) => `${x.toFixed(1)} ${(y + 3).toFixed(1)}`).join("L") || `${x0} ${Y}`}" stroke="var(--dy)" stroke-opacity=".34" stroke-width="3.200" fill="none"/><path d="${belly}" stroke="var(--dy)" stroke-width=".8" fill="none"/>
-<g class="hd" transform="translate(${hx.toFixed(1)} ${hy.toFixed(1)})">
-<path d="M4 6C-1 7-3 11-2 15c1.500-1.500 2.500-1.500 3.500-1-1.500 2-1.500 4 0 6 1-1.500 2.500-2 4-1.500z" fill="#fff" stroke="var(--do)" stroke-width="1" stroke-linejoin="round"/>
-<path d="M9 3C7 0 6-3 6.500-6M7.200-1.500C5-2 3.500-3.500 3-5.500M15 2.500c-.5-3 0-6 2-8.500M15.300-2.500c2 0 3.500-1 4.500-2.800" stroke="var(--dh2)" stroke-width="3.400" fill="none" stroke-linecap="round"/><path d="M9 3C7 0 6-3 6.500-6M7.200-1.500C5-2 3.500-3.500 3-5.500M15 2.500c-.5-3 0-6 2-8.500M15.300-2.500c2 0 3.500-1 4.500-2.800" stroke="var(--dh)" stroke-width="1.900" fill="none" stroke-linecap="round"/>
-<path d="M3 11C3 5 7 1.500 13 1.500c5.500 0 9 3 10 7 3.500.5 6 2.500 6 5.500 0 3.500-3.500 5.500-8 5.500H12C6.500 19.500 3 16.500 3 11z" fill="var(--dg)" stroke="var(--do)" stroke-width="1.200"/>
-<path d="M9 2.500c1.500 1 2 2.500 1.500 4.500 1.500-1.200 2.500-2.800 2.800-4.800 1.500 1.200 2 2.600 1.700 4.300 1.600-1 2.700-2.300 3-3.800C15.500.8 11.500.8 9 2.500z" fill="#fff" stroke="var(--do)" stroke-width=".9" stroke-linejoin="round"/>
-<g class="ey"><path d="M13.200 10.200h6.600v1.200c0 2.600-1.300 4-3.200 4s-3.400-1.500-3.400-4z" fill="#2a1b1f"/><path d="M14.300 11.300h4.600c0 2-.9 3-2.200 3s-2.300-1-2.400-3z" fill="#d79a3c"/><circle cx="17.900" cy="11.900" r=".9" fill="#fff"/></g><path d="M12.300 10.100h8.200" stroke="#2a1b1f" stroke-width="1.500" stroke-linecap="round"/>
-<ellipse cx="11.600" cy="15" rx="2" ry="1.200" fill="#ee9aa0" opacity=".8"/><circle cx="26.300" cy="12" r=".8" fill="var(--do)"/><path d="M22 16.300c1.800.5 3.600.4 5.200-.3" stroke="var(--do)" stroke-width="1.100" fill="none" stroke-linecap="round"/>
-<path d="M25.500 14.200c3 .2 4.500 2 7 1M25 15.500c2.300 1.500 3.500 3.500 6 3.500" stroke="var(--dy)" stroke-width="1.100" fill="none" stroke-linecap="round"/></g></svg>`;
+  const { x0, x1 } = dragonGeo(p, w);
+  const spine = dragonSpine(x0, x1);
+  const y = DRAGON.y;
+  const head = svgPoint(x1 - 4, spine.middle(x1) - 13);
+  const size = `viewBox="0 0 ${w} ${DRAGON.h}" width="${w}" height="${DRAGON.h}"`;
+  return `<svg class="xm-dragon" ${size} role="img" aria-label="进度 ${Math.round(p * 100)}%">
+<path d="M${x0} ${y + 1}H${w - 6}" stroke="var(--dt)" stroke-width="5" stroke-linecap="round"/>
+${dragonLegs(spine)}
+<path d="${dragonFins(spine)}" fill="var(--dy)" stroke="var(--do)" stroke-width=".7" stroke-linejoin="round"/>
+${dragonTail(x0, y)}
+<path d="${dragonBody(spine)}"
+  fill="var(--dg)" stroke="var(--do)" stroke-width="2.200" stroke-linejoin="round" paint-order="stroke"/>
+<path d="${dragonStripe(spine)}" stroke="var(--dy)" stroke-opacity=".34" stroke-width="3.200" fill="none"/>
+<path d="${dragonBelly(spine)}" stroke="var(--dy)" stroke-width=".8" fill="none"/>
+<g class="hd" transform="translate(${head})">${DRAGON_HEAD}</g></svg>`;
 }
 
 
-// 输入框顶上的积雪，按宽度画
-function snowCap(w) {
-  const W = w - 24, up = [7, 4, 8, 5, 3, 7, 6], lo = [16, 20, 15, 23, 17, 14, 19], st = [54, 76, 46, 88, 62, 70, 50]; let x = 14, i = 0, t = 'M0 14C2 8 8 7 14 7', b = '';
-  while (x < W - 60) { const s = Math.min(st[i % 7], W - 14 - x); t += `q${s / 2} ${up[i % 7] - 9} ${s} 0`; x += s; i++; }
-  t += `L${W - 14} 7C${W - 6} 7 ${W - 1} 9 ${W} 14`; x = W; i = 0;
-  while (x > 40) { const s = Math.min(st[(i + 3) % 7] * .62, x); b += `q${-s / 2} ${lo[i % 7] - 9} ${-s} 0`; x -= s; i++; }
-  return `<path d="${t}${b}L0 14z" fill="var(--snow2)" transform="translate(0 1.500)"/><path d="${t}${b}L0 14z" fill="var(--snow)"/>`;
+// 输入框顶上的积雪，按宽度画。起伏的大小照这三排数字轮着来，看着才不整齐
+const SNOW_BUMPS = [7, 4, 8, 5, 3, 7, 6];
+const SNOW_DRIPS = [16, 20, 15, 23, 17, 14, 19];
+const SNOW_WIDTHS = [54, 76, 46, 88, 62, 70, 50];
+
+function snowCap(boxWidth) {
+  const width = boxWidth - 24;
+  const pick = (list, i) => list[i % list.length];
+
+  // 上边：从左往右
+  let top = 'M0 14C2 8 8 7 14 7';
+  for (let x = 14, i = 0; x < width - 60; i++) {
+    const step = Math.min(pick(SNOW_WIDTHS, i), width - 14 - x);
+    top += `q${step / 2} ${pick(SNOW_BUMPS, i) - 9} ${step} 0`;
+    x += step;
+  }
+  top += `L${width - 14} 7C${width - 6} 7 ${width - 1} 9 ${width} 14`;
+
+  // 下边：从右往左，垂下来的雪
+  let bottom = '';
+  for (let x = width, i = 0; x > 40; i++) {
+    const step = Math.min(pick(SNOW_WIDTHS, i + 3) * .62, x);
+    bottom += `q${-step / 2} ${pick(SNOW_DRIPS, i) - 9} ${-step} 0`;
+    x -= step;
+  }
+
+  const shape = `${top}${bottom}L0 14z`;
+  return `<path d="${shape}" fill="var(--snow2)" transform="translate(0 1.500)"/>`
+    + `<path d="${shape}" fill="var(--snow)"/>`;
 }
 
 
 // 小动静：她和炉火。只播精灵表，不碰聊天内容。坐标是 1920×1080 房间图里的像素，由 tools/ 里的做图脚本算出。
-// blink.states：1 = 只有闭眼；2 = 先半闭再闭（脸大的时候用）
+// 每一项：file 图名，x、y、w、h 在哪、多大，n 一共几格，col 一行几格，ms 一圈多久（在 config.js 里）
+// blink：眼睛那一小块在这张图里的位置。states：1 = 只有闭眼；2 = 先半闭再闭（脸大的时候用）
 const PACK = {
   fire: { file: 'fire', x: 700, y: 585, w: 150, h: 140, n: 36, col: 6, ms: 'fireLoopMs' },
-  window: { file: 'idle', x: 941, y: 419, w: 334, h: 402, n: 40, col: 8, ms: 'idleLoopMs', blink: { file: 'blink', x: 81, y: 51, w: 38, h: 38, col: 40, states: 1 } },
-  desk: { file: 'desk-loop', x: 1467, y: 497, w: 302, h: 522, n: 50, col: 8, ms: 'deskLoopMs', blink: { file: 'desk-blink', x: 144, y: 80, w: 36, h: 34, col: 10, states: 1 } },
+  window: {
+    file: 'idle', x: 941, y: 419, w: 334, h: 402, n: 40, col: 8, ms: 'idleLoopMs',
+    blink: { file: 'blink', x: 81, y: 51, w: 38, h: 38, col: 40, states: 1 },
+  },
+  desk: {
+    file: 'desk-loop', x: 1467, y: 497, w: 302, h: 522, n: 50, col: 8, ms: 'deskLoopMs',
+    blink: { file: 'desk-blink', x: 144, y: 80, w: 36, h: 34, col: 10, states: 1 },
+  },
   // 这两张和静止图一样大，直接盖满；大脑叫 near，layout 决定用哪张
-  table: { file: 'table-loop', full: true, w: 690, h: 831, n: 20, col: 5, ms: 'nearLoopMs', blink: { file: 'table-blink', x: 198, y: 329, w: 196, h: 72, col: 10, states: 2 } },
-  input: { file: 'lean-loop', full: true, w: 812, h: 864, n: 20, col: 5, ms: 'nearLoopMs', blink: { file: 'lean-blink', x: 207, y: 355, w: 208, h: 76, col: 10, states: 2 } },
+  table: {
+    file: 'table-loop', full: true, w: 690, h: 831, n: 20, col: 5, ms: 'nearLoopMs',
+    blink: { file: 'table-blink', x: 198, y: 329, w: 196, h: 72, col: 10, states: 2 },
+  },
+  input: {
+    file: 'lean-loop', full: true, w: 812, h: 864, n: 20, col: 5, ms: 'nearLoopMs',
+    blink: { file: 'lean-blink', x: 207, y: 355, w: 208, h: 76, col: 10, states: 2 },
+  },
 };
+const FRAME_MS = 50;
+const THEME_FADE_MS = 1200;   // 换白天晚上，和房间一起慢慢变
+
 // 图从哪来：试玩页是文件夹，接到 ChatGPT 时是一个函数
-const assetUrl = (base, f) => typeof base === 'function' ? base(f) : `${base}${f}.webp`;
+const assetUrl = (base, name) => typeof base === 'function' ? base(name) : `${base}${name}.webp`;
+
 // 一圈里播到第几格：i 是当前格，j 是下一格，f 是两格之间的比例
-const loopPos = (t, ms, n) => { const p = (t % ms + ms) % ms / ms * n, i = Math.floor(p) % n; return { i, j: (i + 1) % n, f: p - Math.floor(p) }; };
-const cell = (s, i) => [i % s.col * s.w, Math.floor(i / s.col) * s.h, s.w, s.h];
+function loopPos(t, ms, n) {
+  const p = (t % ms + ms) % ms / ms * n;
+  const i = Math.floor(p) % n;
+  return { i, j: (i + 1) % n, f: p - Math.floor(p) };
+}
+
+// 第 i 格在大图里的位置
+const cell = (sheet, i) => [i % sheet.col * sheet.w, Math.floor(i / sheet.col) * sheet.h, sheet.w, sheet.h];
+
 class Blink {
-  constructor(cfg, rand = Math.random) { this.c = cfg; this.r = rand; this.at = null; }
-  _next(t) { const [a, b] = this.c.blinkEveryMs; this.at = t + a + (b - a) * this.r(); }
+  constructor(cfg, rand = Math.random) {
+    this.c = cfg;
+    this.rand = rand;
+    this.at = null;   // 下一次眨眼的时刻
+  }
+
+  _next(t) {
+    const [min, max] = this.c.blinkEveryMs;
+    this.at = t + min + (max - min) * this.rand();
+  }
+
   // 0 睁着，1 半闭，2 闭着
   level(t) {
     if (this.at === null) this._next(t);
-    const u = t - this.at, h = this.c.blinkHalfMs, s = this.c.blinkShutMs;
-    if (u < 0) return 0; if (u < h) return 1; if (u < h + s) return 2; if (u < h * 2 + s) return 1;
-    this._next(t); return 0;
+    const since = t - this.at;
+    const half = this.c.blinkHalfMs;
+    const shut = this.c.blinkShutMs;
+    if (since < 0) return 0;
+    if (since < half) return 1;
+    if (since < half + shut) return 2;
+    if (since < half * 2 + shut) return 1;
+    this._next(t);
+    return 0;
   }
 }
+
 // 什么时候该动：系统没开“减少动态效果”，窗口也没被藏起来
 const shouldRun = (still, hidden) => !still && !hidden;
+
 class Loops {
   constructor(base, cfg, { still, theme }) {
-    this.base = base; this.c = cfg; this.still = still; this.theme = () => theme() === 'night' ? 'night' : 'day'; this.img = {}; this.blink = new Blink(cfg); this.timer = 0; this.k = null; this.last = 0; this.cv = {}; this.seen = {}; this.t0 = {};
-    for (const n in PACK) { const c = this.cv[n] = document.createElement('canvas'); c.width = PACK[n].w; c.height = PACK[n].h; c.className = 'st-loop'; c.dataset.loop = n; c.hidden = true; }
-    if (!still) { document.addEventListener('visibilitychange', () => this.sync()); Promise.all(['fire', 'window'].map(n => this._load(n, this.theme()))).then(() => this.sync()); }
+    this.base = base;
+    this.c = cfg;
+    this.still = still;
+    this.theme = () => theme() === 'night' ? 'night' : 'day';
+    this.blink = new Blink(cfg);
+    this.timer = 0;
+    this.last = 0;
+    this.night = null;    // 0 是白天，1 是晚上，换的时候在中间
+    this.img = {};        // “位置-白天晚上” → 读好的图
+    this.cv = {};         // 位置 → 画布
+    this.seen = {};       // 位置 → 上次在那里是什么时候
+    this.startedAt = {};  // 位置 → 这一圈从什么时候开始播
+
+    for (const name in PACK) this.cv[name] = this._makeCanvas(name);
+    if (still) return;
+    document.addEventListener('visibilitychange', () => this.sync());
+    const first = ['fire', 'window'].map(name => this._load(name, this.theme()));
+    Promise.all(first).then(() => this.sync());
   }
+
+  _makeCanvas(name) {
+    const canvas = document.createElement('canvas');
+    canvas.width = PACK[name].w;
+    canvas.height = PACK[name].h;
+    canvas.className = 'st-loop';
+    canvas.dataset.loop = name;
+    canvas.hidden = true;
+    return canvas;
+  }
+
+  async _read(file) {
+    const image = new Image();
+    image.src = assetUrl(this.base, file);
+    await image.decode();
+    return image;
+  }
+
   // 图没读到就一直用静止图
-  _load(n, t) {
-    const k = n + '-' + t; if (!this.img[k]) {
-      const o = this.img[k] = { ok: false }, get = f => { const i = new Image(); i.src = assetUrl(this.base, `${f}-${t}`); return i.decode().then(() => i); }, P = PACK[n];
-      o.p = Promise.all([get(P.file), P.blink && get(P.blink.file)]).then(([a, b]) => { o.loop = a; o.blink = b; o.ok = true; }).catch(() => {});
-    } return this.img[k].p;
+  _load(name, theme) {
+    const key = `${name}-${theme}`;
+    if (this.img[key]) return this.img[key].done;
+    const { file, blink } = PACK[name];
+    const entry = this.img[key] = { ok: false };
+    const files = [this._read(`${file}-${theme}`), blink && this._read(`${blink.file}-${theme}`)];
+    entry.done = Promise.all(files).then(([loopImage, blinkImage]) => {
+      entry.loop = loopImage;
+      entry.blink = blinkImage;
+      entry.ok = true;
+    }).catch(() => {});
+    return entry.done;
   }
-  want(n) { if (n === 'small') n = 'input'; if (!this.still && PACK[n]) this._load(n, this.theme()); }   // 瞬移刚开始就去读，人到时正好能动
-  sync() { const run = shouldRun(this.still, document.hidden); if (run && !this.timer) { this.last = performance.now(); this.timer = setInterval(() => this.tick(performance.now()), 50); this.tick(this.last); } else if (!run && this.timer) { clearInterval(this.timer); this.timer = 0; } }
-  stop() { this.still = true; clearInterval(this.timer); this.timer = 0; }
-  tick(t) {
-    const to = this.theme() === 'night' ? 1 : 0; if (this.k === null) this.k = to;
-    this.k += Math.sign(to - this.k) * Math.min(Math.abs(to - this.k), (t - this.last) / 1200); this.last = t;   // 换白天晚上，和房间一起慢慢变
-    const lv = this.blink.level(t);
-    for (const n in PACK) {
-      const cv = this.cv[n], who = cv.parentNode; if (!who) continue;
-      if (n !== 'fire' && !who.classList.contains('on')) { this.t0[n] = null; if (n !== 'window' && this.seen[n] && t - this.seen[n] > this.c.dropMs) this._drop(n); continue; }
-      this.seen[n] = t; this._load(n, this.theme());
-      const D = this.img[n + '-day'], N = this.img[n + '-night'], need = to ? N : D; if (!need.ok && cv.hidden) continue;
-      let L = [[D, 1, this.k < 1], [N, this.k, this.k > 0]].filter(([o, , on]) => on && o && o.ok); if (!L.length) continue; if (L.length === 1) L = [[L[0][0], 1]];
-      if (this.t0[n] == null) this.t0[n] = t;
-      this._draw(cv, PACK[n], loopPos(t - this.t0[n], this.c[PACK[n].ms], PACK[n].n), L, lv);
-      if (cv.hidden) { cv.hidden = false; who.classList.add('live'); }
+
+  // 瞬移刚开始就去读，人到时正好能动
+  want(place) {
+    const name = place === 'small' ? 'input' : place;
+    if (!this.still && PACK[name]) this._load(name, this.theme());
+  }
+
+  // 该动就动，该停就停
+  sync() {
+    const run = shouldRun(this.still, document.hidden);
+    if (run && !this.timer) {
+      this.last = performance.now();
+      this.timer = setInterval(() => this.tick(performance.now()), FRAME_MS);
+      this.tick(this.last);
+    } else if (!run && this.timer) {
+      clearInterval(this.timer);
+      this.timer = 0;
     }
   }
-  _drop(n) { delete this.img[n + '-day']; delete this.img[n + '-night']; delete this.seen[n]; this.cv[n].hidden = true; this.cv[n].parentNode.classList.remove('live'); }
-  _draw(cv, s, p, layers, lv) {
-    const g = cv.getContext('2d'); g.globalAlpha = 1; g.clearRect(0, 0, s.w, s.h);
-    for (const [o, a] of layers) {
-      g.globalAlpha = a; g.drawImage(o.loop, ...cell(s, p.i), 0, 0, s.w, s.h);
-      if (p.f > .02) { g.globalAlpha = a * p.f; g.drawImage(o.loop, ...cell(s, p.j), 0, 0, s.w, s.h); }
-      const b = s.blink; if (!b) continue; const st = lv - 3 + b.states; if (lv && st >= 0) { g.globalAlpha = a; g.drawImage(o.blink, ...cell(b, st * s.n + (p.f < .5 ? p.i : p.j)), b.x, b.y, b.w, b.h); }
+
+  stop() {
+    this.still = true;
+    clearInterval(this.timer);
+    this.timer = 0;
+  }
+
+  tick(t) {
+    this._fadeTheme(t);
+    const blinkLevel = this.blink.level(t);
+    for (const name in PACK) this._tickOne(name, t, blinkLevel);
+  }
+
+  _fadeTheme(t) {
+    const target = this.theme() === 'night' ? 1 : 0;
+    if (this.night === null) this.night = target;
+    const step = Math.min(Math.abs(target - this.night), (t - this.last) / THEME_FADE_MS);
+    this.night += Math.sign(target - this.night) * step;
+    this.last = t;
+  }
+
+  _tickOne(name, t, blinkLevel) {
+    const canvas = this.cv[name];
+    const holder = canvas.parentNode;
+    if (!holder) return;
+    if (name !== 'fire' && !holder.classList.contains('on')) return this._rest(name, t);
+
+    this.seen[name] = t;
+    this._load(name, this.theme());
+    if (canvas.hidden && !this.img[`${name}-${this.theme()}`].ok) return;
+    const layers = this._layers(name);
+    if (!layers.length) return;
+
+    this.startedAt[name] ??= t;
+    const sheet = PACK[name];
+    const position = loopPos(t - this.startedAt[name], this.c[sheet.ms], sheet.n);
+    this._draw(canvas, sheet, position, layers, blinkLevel);
+    if (canvas.hidden) {
+      canvas.hidden = false;
+      holder.classList.add('live');
+    }
+  }
+
+  // 她不在这里。离开久了，就把图从内存里放掉；窗台是她常待的地方，不放
+  _rest(name, t) {
+    this.startedAt[name] = null;
+    if (name !== 'window' && this.seen[name] && t - this.seen[name] > this.c.dropMs) this._drop(name);
+  }
+
+  // 要画哪几层：平时一层；换白天晚上时，白天的上面盖一层半透明的晚上
+  _layers(name) {
+    const ready = [];
+    const day = this.img[`${name}-day`];
+    const night = this.img[`${name}-night`];
+    if (this.night < 1 && day?.ok) ready.push({ image: day, alpha: 1 });
+    if (this.night > 0 && night?.ok) ready.push({ image: night, alpha: this.night });
+    if (ready.length === 1) ready[0].alpha = 1;
+    return ready;
+  }
+
+  _drop(name) {
+    delete this.img[`${name}-day`];
+    delete this.img[`${name}-night`];
+    delete this.seen[name];
+    this.cv[name].hidden = true;
+    this.cv[name].parentNode.classList.remove('live');
+  }
+
+  _draw(canvas, sheet, { i, j, f }, layers, blinkLevel) {
+    const g = canvas.getContext('2d');
+    g.globalAlpha = 1;
+    g.clearRect(0, 0, sheet.w, sheet.h);
+    for (const { image, alpha } of layers) {
+      g.globalAlpha = alpha;
+      g.drawImage(image.loop, ...cell(sheet, i), 0, 0, sheet.w, sheet.h);
+      if (f > .02) {                         // 两格之间叠着过渡，动作才顺
+        g.globalAlpha = alpha * f;
+        g.drawImage(image.loop, ...cell(sheet, j), 0, 0, sheet.w, sheet.h);
+      }
+      const eyes = sheet.blink;
+      if (!eyes || !blinkLevel) continue;
+      const state = blinkLevel - 3 + eyes.states;
+      if (state < 0) continue;               // 这张图没有半闭的画面
+      g.globalAlpha = alpha;
+      const frame = state * sheet.n + (f < .5 ? i : j);
+      g.drawImage(image.blink, ...cell(eyes, frame), eyes.x, eyes.y, eyes.w, eyes.h);
     }
   }
 }
 
 
 // 房间和她。只管摆放、瞬移、淡入淡出。
+const ROOM_IMAGE = { x: 0, y: 0, w: 1920, h: 1080 };
+const STILL_HEIGHT = { window: 401, desk: 517 };   // 静止图的高，用来换算百分比
+const DOUBLE_CLICK_MS = 900;                       // 连点只算一下
+
 class Stage {
   constructor(root, base, cfg) {
-    this.root = root; this.base = base; this.shown = undefined; this.tm = 0;
-    root.innerHTML = `<div class="st-room">${this._pair('room')}<i class="st-glow"></i>${['window', 'desk', 'table'].map(p => `<div class="st-who" data-p="${p}">${this._pair(p)}</div>`).join('')}</div>`;
-    this.room = root.firstChild; this.lean = document.createElement('div'); this.lean.className = 'st-who st-lean'; this.lean.dataset.p = 'input'; this.lean.innerHTML = this._pair('lean');
+    this.root = root;
+    this.base = base;
+    this.shown = undefined;
+    this.timer = 0;
+    this.pokedAt = -Infinity;
     this.still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-    this.loops = new Loops(base, cfg, { still: this.still, theme: () => (root.closest('[data-t]') || root).dataset.t });
-    const pc = (n, b) => { const e = this.loops.cv[n], s = PACK[n]; if (s.full) { e.style.left = e.style.top = 0; e.style.width = '100%'; return e; } e.style.left = (s.x - b.x) / b.w * 100 + '%'; e.style.top = (s.y - b.y) / b.h * 100 + '%'; e.style.width = s.w / b.w * 100 + '%'; return e; };
-    this.room.insertBefore(pc('fire', { x: 0, y: 0, w: 1920, h: 1080 }), this.room.querySelector('.st-glow'));
-    const H = { window: 401, desk: 517 };   // 静止图的高，用来换算百分比
-    for (const n in H) this.el(n).append(pc(n, { x: SPOT[n].x * 1920, y: SPOT[n].y * 1080, w: SPOT[n].w * 1920, h: H[n] }));
-    this.el('table').append(pc('table')); this.lean.append(pc('input'));
-    // 点她：只有她身上能点，空白处不挡
-    for (const n of ['window', 'desk', 'table', 'input']) { const b = document.createElement('button'); b.type = 'button'; b.className = 'st-hit'; b.setAttribute('aria-label', n === 'table' || n === 'input' ? '让她回去' : '叫她过来'); b.onmousedown = e => e.preventDefault(); /* 不抢输入框的光标 */ b.onclick = () => { const t = performance.now(); if (t - (this.pokedAt || -1e9) < 900) return; this.pokedAt = t; this.onpoke && this.onpoke(); }; /* 连点只算一下 */ this.el(n).append(b); }
+
+    this._buildRoom();
+    this._buildLean();
+    const theme = () => (root.closest('[data-t]') || root).dataset.t;
+    this.loops = new Loops(base, cfg, { still: this.still, theme });
+    this._placeLoops();
+    for (const name of ['window', 'desk', 'table', 'input']) this.el(name).append(this._hitButton(name));
   }
-  _pair(n) { return `<img class="dy" src="${assetUrl(this.base, n + '-day')}" alt=""><img class="nt" src="${assetUrl(this.base, n + '-night')}" alt="">`; }
-  mount(leanHost, fxCanvas) { leanHost.append(this.lean); this.fx = new SnowBurst(fxCanvas); }
-  el(p) { return p === 'input' || p === 'small' ? this.lean : this.room.querySelector(`[data-p=${p}]`); }
+
+  // 同一张图的白天版和晚上版
+  _pair(name) {
+    const image = (cls, theme) => `<img class="${cls}" src="${assetUrl(this.base, `${name}-${theme}`)}" alt="">`;
+    return image('dy', 'day') + image('nt', 'night');
+  }
+
+  _buildRoom() {
+    const people = ['window', 'desk', 'table']
+      .map(name => `<div class="st-who" data-p="${name}">${this._pair(name)}</div>`).join('');
+    this.root.innerHTML = `<div class="st-room">${this._pair('room')}<i class="st-glow"></i>${people}</div>`;
+    this.room = this.root.firstChild;
+  }
+
+  // 趴在输入框上的她，不跟房间走，单独一层
+  _buildLean() {
+    this.lean = document.createElement('div');
+    this.lean.className = 'st-who st-lean';
+    this.lean.dataset.p = 'input';
+    this.lean.innerHTML = this._pair('lean');
+  }
+
+  // 把动画盖在静止图上，位置要对准
+  _placeLoops() {
+    this.room.insertBefore(this._fitLoop('fire', ROOM_IMAGE), this.room.querySelector('.st-glow'));
+    for (const name in STILL_HEIGHT) {
+      const spot = SPOT[name];
+      const box = { x: spot.x * 1920, y: spot.y * 1080, w: spot.w * 1920, h: STILL_HEIGHT[name] };
+      this.el(name).append(this._fitLoop(name, box));
+    }
+    this.el('table').append(this._fitLoop('table'));
+    this.lean.append(this._fitLoop('input'));
+  }
+
+  // box：外面那层在房间图里的位置。换成百分比，房间放大缩小时跟着走
+  _fitLoop(name, box) {
+    const canvas = this.loops.cv[name];
+    const sheet = PACK[name];
+    if (sheet.full) {
+      canvas.style.left = canvas.style.top = 0;
+      canvas.style.width = '100%';
+    } else {
+      canvas.style.left = (sheet.x - box.x) / box.w * 100 + '%';
+      canvas.style.top = (sheet.y - box.y) / box.h * 100 + '%';
+      canvas.style.width = sheet.w / box.w * 100 + '%';
+    }
+    return canvas;
+  }
+
+  // 点她：只有她身上能点，空白处不挡
+  _hitButton(name) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'st-hit';
+    button.setAttribute('aria-label', name === 'table' || name === 'input' ? '让她回去' : '叫她过来');
+    button.onmousedown = event => event.preventDefault();   // 不抢输入框的光标
+    button.onclick = () => {
+      const now = performance.now();
+      if (now - this.pokedAt < DOUBLE_CLICK_MS) return;
+      this.pokedAt = now;
+      if (this.onpoke) this.onpoke();
+    };
+    return button;
+  }
+
+  mount(leanHost, snowCanvas) {
+    leanHost.append(this.lean);
+    this.fx = new SnowBurst(snowCanvas);
+  }
+
+  el(name) {
+    return name === 'input' || name === 'small' ? this.lean : this.room.querySelector(`[data-p=${name}]`);
+  }
+
+  // l 是 layout() 算好的位置
   place(l) {
-    this.l = l; const px = (e, b) => { for (const [k, v] of [['left', b.x], ['top', b.y], ['width', b.w], ['height', b.h]]) if (v !== undefined) e.style[k] = v + 'px'; };
-    this.room.style.width = l.room.w + 'px'; this.room.style.height = l.room.h + 'px'; this.room.style.transform = `translate(${l.room.x}px,${l.room.y}px)`;
-    for (const p of ['window', 'desk', 'table']) { const s = SPOT[p]; px(this.el(p), { x: s.x * l.room.w, y: s.y * l.room.h, w: s.w * l.room.w }); }
-    px(this.lean, l.lean);
+    this.l = l;
+    this.room.style.width = l.room.w + 'px';
+    this.room.style.height = l.room.h + 'px';
+    this.room.style.transform = `translate(${l.room.x}px,${l.room.y}px)`;
+    for (const name of ['window', 'desk', 'table']) {
+      const spot = SPOT[name];
+      this._setBox(this.el(name), { x: spot.x * l.room.w, y: spot.y * l.room.h, w: spot.w * l.room.w });
+    }
+    this._setBox(this.lean, l.lean);
   }
-  _mid(p) { const b = this.l.box(p), h = b.h || b.w * 1.15; return [b.x + b.w / 2, b.y + h / 2, Math.max(b.w, h) * .5]; }
-  // burst=false：拖窗口时换姿势，只淡入淡出
-  show(p, burst = true) {
-    if (p === this.shown) return; const from = this.shown; this.shown = p; this.loops.want(p); clearTimeout(this.tm);
-    const off = () => { this.root.parentNode.querySelectorAll('.st-who').forEach(e => e.classList.remove('on')); }, on = () => p && this.el(p).classList.add('on');
-    if (!burst || this.still || !this.fx) { off(); on(); return; }
-    if (from) this.fx.burst(...this._mid(from));
-    this.tm = setTimeout(() => { off(); this.tm = setTimeout(() => { if (p) this.fx.burst(...this._mid(p)); this.tm = setTimeout(on, 130); }, 170); }, from ? 130 : 0);
+
+  _setBox(element, { x, y, w, h }) {
+    const { style } = element;
+    style.left = x + 'px';
+    style.top = y + 'px';
+    style.width = w + 'px';
+    if (h !== undefined) style.height = h + 'px';
+  }
+
+  // 雪花从哪炸开、多大
+  _burstAt(name) {
+    const box = this.l.box(name);
+    const height = box.h || box.w * 1.15;
+    this.fx.burst(box.x + box.w / 2, box.y + height / 2, Math.max(box.w, height) * .5);
+  }
+
+  _hideAll() { this.root.parentNode.querySelectorAll('.st-who').forEach(e => e.classList.remove('on')); }
+  _reveal(name) { if (name) this.el(name).classList.add('on'); }
+
+  // 换到 name，null 是谁都不露面。burst=false：拖窗口时换姿势，只淡入淡出
+  show(name, burst = true) {
+    if (name === this.shown) return;
+    const from = this.shown;
+    this.shown = name;
+    this.loops.want(name);
+    clearTimeout(this.timer);
+    if (!burst || this.still || !this.fx) {
+      this._hideAll();
+      this._reveal(name);
+      return;
+    }
+    this._teleport(from, name);
+  }
+
+  // 原地炸雪 → 人没了 → 那边炸雪 → 人出现
+  _teleport(from, to) {
+    const later = (ms, next) => { this.timer = setTimeout(next, ms); };
+    if (from) this._burstAt(from);
+    later(from ? 130 : 0, () => {
+      this._hideAll();
+      later(170, () => {
+        if (to) this._burstAt(to);
+        later(130, () => this._reveal(to));
+      });
+    });
   }
 }
 

@@ -31,11 +31,20 @@ class Brain {
   // 点她：不在面前就过来，在面前就回去。不算次数
   poke(now) {
     if (this.place === 'near') {
-      this.called = false; this.visitUntil = null; this.quietSince = null; this.lastVisit = now;   // 刚被点走，别马上又来
-      const busy = this._busy(now); return void this._go(busy ? 'desk' : 'window', '你点了她，回去了');
+      this.called = false;
+      this.visitUntil = null;
+      this.quietSince = null;
+      this.lastVisit = now;   // 刚被点走，别马上又来
+      return void this._go(this._busy(now) ? 'desk' : 'window', '你点了她，回去了');
     }
-    if (this._busy(now)) { this.visitUntil = now + this.c.visitStayMs; return void this._go('near', '你点了她（还在干活，待一会儿）'); }
-    this.called = true; this.visitUntil = null; this.quietSince = null; this._go('near', '你点了她');
+    if (this._busy(now)) {
+      this.visitUntil = now + this.c.visitStayMs;
+      return void this._go('near', '你点了她（还在干活，待一会儿）');
+    }
+    this.called = true;
+    this.visitUntil = null;
+    this.quietSince = null;
+    this._go('near', '你点了她');
   }
   _busy(now) { return this.runStart !== null && now - this.runStart >= this.c.longWorkMs; }
   open(now, day) {
@@ -58,8 +67,12 @@ class Brain {
     this.runStart = null; this.waiting = false; this.wasWorking = false;
     if (this.place === 'desk') this.quietSince = now;
     if (!long) return;
-    if (this.awaySince !== null) this.missedDone = true;
-    else if (!this._visit(now, '活干完了，拿给你看') && this.place === 'desk') this.out.gesture('smile', '活干完了（刚来过，不再过来）');
+    if (this.awaySince !== null) {
+      this.missedDone = true;
+      return;
+    }
+    const came = this._visit(now, '活干完了，拿给你看');
+    if (!came && this.place === 'desk') this.out.gesture('smile', '活干完了（刚来过，不再过来）');
   }
   needInput(now) {
     if (this.waiting) return;
@@ -69,12 +82,20 @@ class Brain {
   }
   inputGiven(now) {
     if (!this.waiting) return;
-    this.waiting = false; this.runStart = now; if (this.called) return; this.visitUntil = null; if (this.place === 'near') this.lastVisit = now;
+    this.waiting = false;
+    this.runStart = now;
+    if (this.called) return;
+    this.visitUntil = null;
+    if (this.place === 'near') this.lastVisit = now;
     this._go(this.wasWorking ? 'desk' : 'window', this.wasWorking ? '你确认了，接着干' : '你确认了');
   }
   // 你切到了别的聊天：之前那边忙不忙不算数，不当成“活干完了”
   switched(now, busy = false) {
-    this._release(now); this.waiting = false; this.wasWorking = false; this.missedDone = false; this.runStart = busy ? now : null;
+    this._release(now);
+    this.waiting = false;
+    this.wasWorking = false;
+    this.missedDone = false;
+    this.runStart = busy ? now : null;
     this.quietSince = this.place === 'desk' && !busy ? now : null;
   }
   leave(now) { if (this.awaySince === null) this.awaySince = now; }
@@ -85,7 +106,9 @@ class Brain {
     if (this.waiting) return void this._visit(now, '在等你确认', { force: true, until: Infinity });
     if (this.runStart !== null) return;           // 还在忙，不打断
     const why = done ? '活干完了，等你回来看' : gone >= this.c.longAwayMs ? '好久不见' : null;
-    if (why && !this._visit(now, why) && done && this.place === 'desk') this.out.gesture('smile', '活干完了（刚来过，不再过来）');
+    if (!why) return;
+    const came = this._visit(now, why);
+    if (!came && done && this.place === 'desk') this.out.gesture('smile', '活干完了（刚来过，不再过来）');
   }
   tick(now) {
     if (this.called && !this.waiting && this._busy(now)) { this.called = false; this._go('desk', '连续忙了 20 秒以上'); }
@@ -95,11 +118,14 @@ class Brain {
       this._go(busy ? 'desk' : 'window', busy ? '连续忙了 20 秒以上' : '看过你了，回去喝咖啡');
     }
     if (this.place === 'window' && this._busy(now)) this._go('desk', '连续忙了 20 秒以上');
-    if (this.quietSince !== null && this.place === 'desk' && this.awaySince === null && now - this.quietSince >= this.c.backToWindowMs) {
-      this.quietSince = null; this._go('window', '闲了一分钟，回去喝咖啡');
+    const idleAtDesk = this.quietSince !== null && this.place === 'desk' && this.awaySince === null;
+    if (idleAtDesk && now - this.quietSince >= this.c.backToWindowMs) {
+      this.quietSince = null;
+      this._go('window', '闲了一分钟，回去喝咖啡');
     }
     if (this.glanceAt !== null && now >= this.glanceAt) {
-      this.glanceAt = null; if (this.place === 'window' && this.awaySince === null) this.out.gesture('glance', '偶尔看你一眼');
+      this.glanceAt = null;
+      if (this.place === 'window' && this.awaySince === null) this.out.gesture('glance', '偶尔看你一眼');
     }
   }
 }

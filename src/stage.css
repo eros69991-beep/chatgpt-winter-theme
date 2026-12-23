@@ -1,18 +1,191 @@
-.st-room{position:absolute;left:0;top:0;transition:transform .45s cubic-bezier(.3,.7,.2,1)}.nomove .st-room{transition:none}
-.st-room>img{position:absolute;inset:0;width:100%;height:100%;transition:opacity 1.2s}
-.st-who{position:absolute;opacity:0;transition:opacity .16s;pointer-events:none}.st-who.on{opacity:1}.st-who img{width:100%;display:block;transition:opacity 1.2s}.st-who .nt{position:absolute;inset:0}
-.st-lean{overflow:hidden;z-index:2}
-.nt{opacity:0}[data-t=night] .nt{opacity:1}[data-t=night] .st-who .dy{opacity:0}
-.st-glow{position:absolute;left:27%;top:48%;width:27%;height:44%;background:radial-gradient(closest-side,rgba(255,150,70,.42),transparent);mix-blend-mode:screen;opacity:.22;animation:stg 1.7s ease-in-out infinite alternate}[data-t=night] .st-glow{opacity:.75}
-@keyframes stg{0%{transform:scale(1)}35%{transform:scale(1.05)}60%{transform:scale(.98)}100%{transform:scale(1.07)}}
+.st-room {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.nomove .st-room {
+  transition: none;
+}
+.st-room > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: opacity 1.2s;
+}
+.st-who {
+  position: absolute;
+  opacity: 0;
+  transition: opacity 0.16s;
+  pointer-events: none;
+}
+.st-who.on {
+  opacity: 1;
+}
+.st-who img {
+  width: 100%;
+  display: block;
+  transition: opacity 1.2s;
+}
+.st-who .nt {
+  position: absolute;
+  inset: 0;
+}
+.st-lean {
+  overflow: hidden;
+  z-index: 2;
+}
+.nt {
+  opacity: 0;
+}
+[data-t='night'] .nt {
+  opacity: 1;
+}
+[data-t='night'] .st-who .dy {
+  opacity: 0;
+}
+.st-glow {
+  position: absolute;
+  left: 27%;
+  top: 48%;
+  width: 27%;
+  height: 44%;
+  background: radial-gradient(closest-side, rgba(255, 150, 70, 0.42), transparent);
+  mix-blend-mode: screen;
+  opacity: 0.22;
+  animation: stg 1.7s ease-in-out infinite alternate;
+}
+[data-t='night'] .st-glow {
+  opacity: 0.75;
+}
+@keyframes stg {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.05);
+  }
+  60% {
+    transform: scale(0.98);
+  }
+  100% {
+    transform: scale(1.07);
+  }
+}
 
-.st-loop{position:absolute;height:auto;display:block}.st-loop[hidden]{display:none}.st-who.live img{visibility:hidden}
+.st-loop {
+  position: absolute;
+  height: auto;
+  display: block;
+}
+.st-loop[hidden] {
+  display: none;
+}
+.st-who.live img {
+  visibility: hidden;
+}
 /* 屏幕的光：她在电脑前才微微闪 */
-.st-who[data-p=desk]::after{content:'';position:absolute;left:34%;top:4%;width:115%;height:44%;background:radial-gradient(closest-side,rgba(255,214,240,.5),transparent);mix-blend-mode:screen;opacity:.16;animation:scr 5s ease-in-out infinite}[data-t=night] .st-who[data-p=desk]::after{opacity:.4}
-@keyframes scr{0%,100%{filter:brightness(1)}22%{filter:brightness(1.25)}30%{filter:brightness(.9)}61%{filter:brightness(1.15)}70%{filter:brightness(.95)}}
-@media(prefers-reduced-motion:reduce){.st-glow,.st-who[data-p=desk]::after{animation:none}}
+.st-who[data-p='desk']::after {
+  content: '';
+  position: absolute;
+  left: 34%;
+  top: 4%;
+  width: 115%;
+  height: 44%;
+  background: radial-gradient(closest-side, rgba(255, 214, 240, 0.5), transparent);
+  mix-blend-mode: screen;
+  opacity: 0.16;
+  animation: scr 5s ease-in-out infinite;
+}
+[data-t='night'] .st-who[data-p='desk']::after {
+  opacity: 0.4;
+}
+@keyframes scr {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  22% {
+    filter: brightness(1.25);
+  }
+  30% {
+    filter: brightness(0.9);
+  }
+  61% {
+    filter: brightness(1.15);
+  }
+  70% {
+    filter: brightness(0.95);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-glow,
+  .st-who[data-p='desk']::after {
+    animation: none;
+  }
+}
 /* 点她的范围：照着身形画的，跟图走 */
-.st-hit{display:none;position:absolute;inset:0;border:0;padding:0;background:none;cursor:pointer;pointer-events:auto}.st-who.on .st-hit{display:block}
-[data-p=window]>.st-hit{clip-path:polygon(14% 5%,38% 5%,40% 25%,56% 28%,72% 45%,100% 52%,98% 62%,66% 62%,56% 69%,30% 66%,14% 50%,6% 42%)}
-[data-p=desk]>.st-hit{clip-path:polygon(28% 2%,54% 2%,60% 22%,58% 34%,88% 40%,88% 48%,60% 52%,88% 56%,88% 86%,64% 86%,60% 58%,22% 48%,20% 38%)}
-[data-p=table]>.st-hit,[data-p=input]>.st-hit{clip-path:polygon(6% 6%,30% 16%,56% 16%,70% 2%,76% 20%,68% 40%,76% 74%,76% 90%,12% 90%,8% 76%,22% 40%,6% 24%)}
+.st-hit {
+  display: none;
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.st-who.on .st-hit {
+  display: block;
+}
+[data-p='window'] > .st-hit {
+  clip-path: polygon(
+    14% 5%,
+    38% 5%,
+    40% 25%,
+    56% 28%,
+    72% 45%,
+    100% 52%,
+    98% 62%,
+    66% 62%,
+    56% 69%,
+    30% 66%,
+    14% 50%,
+    6% 42%
+  );
+}
+[data-p='desk'] > .st-hit {
+  clip-path: polygon(
+    28% 2%,
+    54% 2%,
+    60% 22%,
+    58% 34%,
+    88% 40%,
+    88% 48%,
+    60% 52%,
+    88% 56%,
+    88% 86%,
+    64% 86%,
+    60% 58%,
+    22% 48%,
+    20% 38%
+  );
+}
+[data-p='table'] > .st-hit,
+[data-p='input'] > .st-hit {
+  clip-path: polygon(
+    6% 6%,
+    30% 16%,
+    56% 16%,
+    70% 2%,
+    76% 20%,
+    68% 40%,
+    76% 74%,
+    76% 90%,
+    12% 90%,
+    8% 76%,
+    22% 40%,
+    6% 24%
+  );
+}
