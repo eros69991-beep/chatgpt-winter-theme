@@ -1,0 +1,11 @@
+// 所有节奏都在这里改。单位：毫秒（条数除外）
+const CONFIG = {
+  longWorkMs: 20e3,            // 连续忙多久才去电脑前
+  backToWindowMs: 60e3,        // 活干完、没有新消息多久后回窗台
+  glanceEvery: [4, 7],         // 每隔几条消息转头看你一次（随机取）
+  glanceDelayMs: [800, 4500],  // 发出消息后，过多久才转头（随机取）
+  visitCooldownMs: 30 * 60e3,  // 过来找你的最短间隔（等你确认不受限）
+  longAwayMs: 30 * 60e3,       // 离开多久算“好久不见”
+  visitStayMs: 6e3,            // 过来后看你多久
+};
+if (typeof module !== 'undefined') module.exports = { CONFIG };
