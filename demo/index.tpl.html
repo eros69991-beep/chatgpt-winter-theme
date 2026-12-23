@@ -37,8 +37,7 @@ const I={pen:'M3 13l-.5 3 3-.5L15 6l-2.500-2.500zM11 5l2.500 2.500',lib:'M3 3h3v
 const ic=k=>`<svg viewBox="0 0 18 18"><path d="${I[k]}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 $('nav').innerHTML='<div class="xm-brand">ChatGPT</div>'+[['pen','新聊天',1],['lib','资料库'],['plug','插件'],['more','更多']].map(([k,n,o])=>`<button class="xm-row${o?' on':''}"${o?' id="new"':''}>${ic(k)}<span>${n}</span></button>`).join('')+'<div class="xm-cap">项目</div>'+['圣诞主题','雪花动画','黑胶播放器'].map((n,i)=>`<button class="xm-row">${ic('fold')}<span>${n}</span></button>`+(i?'':'<button class="xm-row xm-sub">窗台动画</button><button class="xm-row xm-sub">侧边栏配色</button>')).join('')+'<div class="xm-card"><div style="display:flex;justify-content:space-between"><b>开始使用</b><span id="pn">2/6</span></div><div id="pd"></div></div><div class="xm-me"><span>K</span>Kai</div>';
 let done=2;const prog=()=>{$('pn').textContent=done+'/6';$('pd').innerHTML=dragonBar(done/6,207)};prog();document.querySelector('.xm-card').onclick=()=>{done=(done+1)%7;prog()};   // 试玩：点一下长一截
-function snowcap(w){const W=w-24;let x=0,t='M0 13',b='',i=0;const up=[7,4,8,5,3,7,6],lo=[16,20,15,23,17,14,19],st=[54,76,46,88,62,70,50];t='M0 14C2 8 8 7 14 7';x=14;while(x<W-60){const s=Math.min(st[i%7],W-14-x);t+=`q${s/2} ${up[i%7]-9} ${s} 0`;x+=s;i++}t+=`L${W-14} 7C${W-6} 7 ${W-1} 9 ${W} 14`;x=W;i=0;while(x>40){const s=Math.min(st[(i+3)%7]*.62,x);b+=`q${-s/2} ${lo[i%7]-9} ${-s} 0`;x-=s;i++}
-$('snowcap').innerHTML=`<path d="${t}${b}L0 14z" fill="var(--snow2)" transform="translate(0 1.500)"/><path d="${t}${b}L0 14z" fill="var(--snow)"/>`}
+const snowcap=w=>{$('snowcap').innerHTML=snowCap(w)};
 // —— 窗口与布局 ——
 let S={W:1440,H:900,side:true,right:false,fit:false},home=true,l,last=null;
 const stage=new Stage($('bg'),window.ASSETS||'../assets/',CONFIG);stage.mount($('lh'),$('fx'));stage.onpoke=()=>brain&&brain.poke(vt);

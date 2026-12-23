@@ -238,6 +238,11 @@ class Brain {
     this.waiting = false; this.runStart = now; if (this.called) return; this.visitUntil = null; if (this.place === 'near') this.lastVisit = now;
     this._go(this.wasWorking ? 'desk' : 'window', this.wasWorking ? '你确认了，接着干' : '你确认了');
   }
+  // 你切到了别的聊天：之前那边忙不忙不算数，不当成“活干完了”
+  switched(now, busy = false) {
+    this._release(now); this.waiting = false; this.wasWorking = false; this.missedDone = false; this.runStart = busy ? now : null;
+    this.quietSince = this.place === 'desk' && !busy ? now : null;
+  }
   leave(now) { if (this.awaySince === null) this.awaySince = now; }
   back(now) {
     if (this.awaySince === null) return;
@@ -326,6 +331,16 @@ ${leg}<path d="${fin}" fill="var(--dy)" stroke="var(--do)" stroke-width=".7" str
 }
 
 
+// 输入框顶上的积雪，按宽度画
+function snowCap(w) {
+  const W = w - 24, up = [7, 4, 8, 5, 3, 7, 6], lo = [16, 20, 15, 23, 17, 14, 19], st = [54, 76, 46, 88, 62, 70, 50]; let x = 14, i = 0, t = 'M0 14C2 8 8 7 14 7', b = '';
+  while (x < W - 60) { const s = Math.min(st[i % 7], W - 14 - x); t += `q${s / 2} ${up[i % 7] - 9} ${s} 0`; x += s; i++; }
+  t += `L${W - 14} 7C${W - 6} 7 ${W - 1} 9 ${W} 14`; x = W; i = 0;
+  while (x > 40) { const s = Math.min(st[(i + 3) % 7] * .62, x); b += `q${-s / 2} ${lo[i % 7] - 9} ${-s} 0`; x -= s; i++; }
+  return `<path d="${t}${b}L0 14z" fill="var(--snow2)" transform="translate(0 1.500)"/><path d="${t}${b}L0 14z" fill="var(--snow)"/>`;
+}
+
+
 // 小动静：她和炉火。只播精灵表，不碰聊天内容。坐标是 1920×1080 房间图里的像素，由 tools/ 里的做图脚本算出。
 // blink.states：1 = 只有闭眼；2 = 先半闭再闭（脸大的时候用）
 const PACK = {
@@ -336,6 +351,8 @@ const PACK = {
   table: { file: 'table-loop', full: true, w: 690, h: 831, n: 20, col: 5, ms: 'nearLoopMs', blink: { file: 'table-blink', x: 198, y: 329, w: 196, h: 72, col: 10, states: 2 } },
   input: { file: 'lean-loop', full: true, w: 812, h: 864, n: 20, col: 5, ms: 'nearLoopMs', blink: { file: 'lean-blink', x: 207, y: 355, w: 208, h: 76, col: 10, states: 2 } },
 };
+// 图从哪来：试玩页是文件夹，接到 ChatGPT 时是一个函数
+const assetUrl = (base, f) => typeof base === 'function' ? base(f) : `${base}${f}.webp`;
 // 一圈里播到第几格：i 是当前格，j 是下一格，f 是两格之间的比例
 const loopPos = (t, ms, n) => { const p = (t % ms + ms) % ms / ms * n, i = Math.floor(p) % n; return { i, j: (i + 1) % n, f: p - Math.floor(p) }; };
 const cell = (s, i) => [i % s.col * s.w, Math.floor(i / s.col) * s.h, s.w, s.h];
@@ -361,12 +378,13 @@ class Loops {
   // 图没读到就一直用静止图
   _load(n, t) {
     const k = n + '-' + t; if (!this.img[k]) {
-      const o = this.img[k] = { ok: false }, get = f => { const i = new Image(); i.src = `${this.base}${f}-${t}.webp`; return i.decode().then(() => i); }, P = PACK[n];
+      const o = this.img[k] = { ok: false }, get = f => { const i = new Image(); i.src = assetUrl(this.base, `${f}-${t}`); return i.decode().then(() => i); }, P = PACK[n];
       o.p = Promise.all([get(P.file), P.blink && get(P.blink.file)]).then(([a, b]) => { o.loop = a; o.blink = b; o.ok = true; }).catch(() => {});
     } return this.img[k].p;
   }
   want(n) { if (n === 'small') n = 'input'; if (!this.still && PACK[n]) this._load(n, this.theme()); }   // 瞬移刚开始就去读，人到时正好能动
   sync() { const run = shouldRun(this.still, document.hidden); if (run && !this.timer) { this.last = performance.now(); this.timer = setInterval(() => this.tick(performance.now()), 50); this.tick(this.last); } else if (!run && this.timer) { clearInterval(this.timer); this.timer = 0; } }
+  stop() { this.still = true; clearInterval(this.timer); this.timer = 0; }
   tick(t) {
     const to = this.theme() === 'night' ? 1 : 0; if (this.k === null) this.k = to;
     this.k += Math.sign(to - this.k) * Math.min(Math.abs(to - this.k), (t - this.last) / 1200); this.last = t;   // 换白天晚上，和房间一起慢慢变
@@ -410,7 +428,7 @@ class Stage {
     // 点她：只有她身上能点，空白处不挡
     for (const n of ['window', 'desk', 'table', 'input']) { const b = document.createElement('button'); b.type = 'button'; b.className = 'st-hit'; b.setAttribute('aria-label', n === 'table' || n === 'input' ? '让她回去' : '叫她过来'); b.onmousedown = e => e.preventDefault(); /* 不抢输入框的光标 */ b.onclick = () => { const t = performance.now(); if (t - (this.pokedAt || -1e9) < 900) return; this.pokedAt = t; this.onpoke && this.onpoke(); }; /* 连点只算一下 */ this.el(n).append(b); }
   }
-  _pair(n) { return `<img class="dy" src="${this.base}${n}-day.webp" alt=""><img class="nt" src="${this.base}${n}-night.webp" alt="">`; }
+  _pair(n) { return `<img class="dy" src="${assetUrl(this.base, n + '-day')}" alt=""><img class="nt" src="${assetUrl(this.base, n + '-night')}" alt="">`; }
   mount(leanHost, fxCanvas) { leanHost.append(this.lean); this.fx = new SnowBurst(fxCanvas); }
   el(p) { return p === 'input' || p === 'small' ? this.lean : this.room.querySelector(`[data-p=${p}]`); }
   place(l) {
@@ -437,8 +455,7 @@ const I={pen:'M3 13l-.5 3 3-.5L15 6l-2.500-2.500zM11 5l2.500 2.500',lib:'M3 3h3v
 const ic=k=>`<svg viewBox="0 0 18 18"><path d="${I[k]}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 $('nav').innerHTML='<div class="xm-brand">ChatGPT</div>'+[['pen','新聊天',1],['lib','资料库'],['plug','插件'],['more','更多']].map(([k,n,o])=>`<button class="xm-row${o?' on':''}"${o?' id="new"':''}>${ic(k)}<span>${n}</span></button>`).join('')+'<div class="xm-cap">项目</div>'+['圣诞主题','雪花动画','黑胶播放器'].map((n,i)=>`<button class="xm-row">${ic('fold')}<span>${n}</span></button>`+(i?'':'<button class="xm-row xm-sub">窗台动画</button><button class="xm-row xm-sub">侧边栏配色</button>')).join('')+'<div class="xm-card"><div style="display:flex;justify-content:space-between"><b>开始使用</b><span id="pn">2/6</span></div><div id="pd"></div></div><div class="xm-me"><span>K</span>Kai</div>';
 let done=2;const prog=()=>{$('pn').textContent=done+'/6';$('pd').innerHTML=dragonBar(done/6,207)};prog();document.querySelector('.xm-card').onclick=()=>{done=(done+1)%7;prog()};   // 试玩：点一下长一截
-function snowcap(w){const W=w-24;let x=0,t='M0 13',b='',i=0;const up=[7,4,8,5,3,7,6],lo=[16,20,15,23,17,14,19],st=[54,76,46,88,62,70,50];t='M0 14C2 8 8 7 14 7';x=14;while(x<W-60){const s=Math.min(st[i%7],W-14-x);t+=`q${s/2} ${up[i%7]-9} ${s} 0`;x+=s;i++}t+=`L${W-14} 7C${W-6} 7 ${W-1} 9 ${W} 14`;x=W;i=0;while(x>40){const s=Math.min(st[(i+3)%7]*.62,x);b+=`q${-s/2} ${lo[i%7]-9} ${-s} 0`;x-=s;i++}
-$('snowcap').innerHTML=`<path d="${t}${b}L0 14z" fill="var(--snow2)" transform="translate(0 1.500)"/><path d="${t}${b}L0 14z" fill="var(--snow)"/>`}
+const snowcap=w=>{$('snowcap').innerHTML=snowCap(w)};
 // —— 窗口与布局 ——
 let S={W:1440,H:900,side:true,right:false,fit:false},home=true,l,last=null;
 const stage=new Stage($('bg'),window.ASSETS||'../assets/',CONFIG);stage.mount($('lh'),$('fx'));stage.onpoke=()=>brain&&brain.poke(vt);

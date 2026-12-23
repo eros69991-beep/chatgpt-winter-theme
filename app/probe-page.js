@@ -6,7 +6,9 @@
   const DEAD = '[data-app-shell-active-page="false"] *,[inert] *,[hidden] *';
   const label = b => { const l = b.getAttribute('aria-label') || ''; return l.length < 24 && !/[.\d/]/.test(l) ? l : l ? '*' : ''; };
   const roots = () => [...document.querySelectorAll('[data-codex-composer-root]')].filter(e => !e.matches(DEAD) && vis(e));
-  window.__probe = {
+  globalThis.__probe = {
+    // 看某一块的细部结构。同样不读文字
+    sub(q) { return [...document.querySelectorAll(q)].filter(vis).slice(0, 4).map(r => { const out = [], walk = (e, d) => { if (out.length > 260 || d > 22) return; if (vis(e)) { const s = getComputedStyle(e), at = {}; for (const a of e.attributes) if (/^(data-|role|aria-current|type)/.test(a.name)) at[a.name] = okv(a.value); out.push({ d, t: e.tagName.toLowerCase(), b: R(e), at, c: String(e.className.baseVal ?? e.className).slice(0, 150), bg: s.backgroundColor, fg: s.color, p: s.position, z: s.zIndex, o: s.overflowY, r: s.borderRadius, pad: s.padding, txt: [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim()) ? 1 : 0 }); } if (e.tagName !== 'svg') for (const k of e.children) walk(k, d + 1); }; walk(r, 0); return out; }); },
     tree() {
       const out = [], walk = (e, d) => {
         if (out.length > 700 || d > 26) return; const b = R(e), big = b[2] * b[3] > 30000 && b[2] > 60, mark = [...e.attributes].some(a => /^data-(app-shell|codex|sidebar|composer|thread|chatgpt|turn|above|content)/.test(a.name));

@@ -8,6 +8,8 @@ const PACK = {
   table: { file: 'table-loop', full: true, w: 690, h: 831, n: 20, col: 5, ms: 'nearLoopMs', blink: { file: 'table-blink', x: 198, y: 329, w: 196, h: 72, col: 10, states: 2 } },
   input: { file: 'lean-loop', full: true, w: 812, h: 864, n: 20, col: 5, ms: 'nearLoopMs', blink: { file: 'lean-blink', x: 207, y: 355, w: 208, h: 76, col: 10, states: 2 } },
 };
+// 图从哪来：试玩页是文件夹，接到 ChatGPT 时是一个函数
+const assetUrl = (base, f) => typeof base === 'function' ? base(f) : `${base}${f}.webp`;
 // 一圈里播到第几格：i 是当前格，j 是下一格，f 是两格之间的比例
 const loopPos = (t, ms, n) => { const p = (t % ms + ms) % ms / ms * n, i = Math.floor(p) % n; return { i, j: (i + 1) % n, f: p - Math.floor(p) }; };
 const cell = (s, i) => [i % s.col * s.w, Math.floor(i / s.col) * s.h, s.w, s.h];
@@ -33,12 +35,13 @@ class Loops {
   // 图没读到就一直用静止图
   _load(n, t) {
     const k = n + '-' + t; if (!this.img[k]) {
-      const o = this.img[k] = { ok: false }, get = f => { const i = new Image(); i.src = `${this.base}${f}-${t}.webp`; return i.decode().then(() => i); }, P = PACK[n];
+      const o = this.img[k] = { ok: false }, get = f => { const i = new Image(); i.src = assetUrl(this.base, `${f}-${t}`); return i.decode().then(() => i); }, P = PACK[n];
       o.p = Promise.all([get(P.file), P.blink && get(P.blink.file)]).then(([a, b]) => { o.loop = a; o.blink = b; o.ok = true; }).catch(() => {});
     } return this.img[k].p;
   }
   want(n) { if (n === 'small') n = 'input'; if (!this.still && PACK[n]) this._load(n, this.theme()); }   // 瞬移刚开始就去读，人到时正好能动
   sync() { const run = shouldRun(this.still, document.hidden); if (run && !this.timer) { this.last = performance.now(); this.timer = setInterval(() => this.tick(performance.now()), 50); this.tick(this.last); } else if (!run && this.timer) { clearInterval(this.timer); this.timer = 0; } }
+  stop() { this.still = true; clearInterval(this.timer); this.timer = 0; }
   tick(t) {
     const to = this.theme() === 'night' ? 1 : 0; if (this.k === null) this.k = to;
     this.k += Math.sign(to - this.k) * Math.min(Math.abs(to - this.k), (t - this.last) / 1200); this.last = t;   // 换白天晚上，和房间一起慢慢变
@@ -64,4 +67,4 @@ class Loops {
     }
   }
 }
-if (typeof module !== 'undefined') module.exports = { PACK, loopPos, cell, Blink, shouldRun, Loops };
+if (typeof module !== 'undefined') module.exports = { PACK, assetUrl, loopPos, cell, Blink, shouldRun, Loops };

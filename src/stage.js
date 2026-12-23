@@ -14,7 +14,7 @@ class Stage {
     // 点她：只有她身上能点，空白处不挡
     for (const n of ['window', 'desk', 'table', 'input']) { const b = document.createElement('button'); b.type = 'button'; b.className = 'st-hit'; b.setAttribute('aria-label', n === 'table' || n === 'input' ? '让她回去' : '叫她过来'); b.onmousedown = e => e.preventDefault(); /* 不抢输入框的光标 */ b.onclick = () => { const t = performance.now(); if (t - (this.pokedAt || -1e9) < 900) return; this.pokedAt = t; this.onpoke && this.onpoke(); }; /* 连点只算一下 */ this.el(n).append(b); }
   }
-  _pair(n) { return `<img class="dy" src="${this.base}${n}-day.webp" alt=""><img class="nt" src="${this.base}${n}-night.webp" alt="">`; }
+  _pair(n) { return `<img class="dy" src="${assetUrl(this.base, n + '-day')}" alt=""><img class="nt" src="${assetUrl(this.base, n + '-night')}" alt="">`; }
   mount(leanHost, fxCanvas) { leanHost.append(this.lean); this.fx = new SnowBurst(fxCanvas); }
   el(p) { return p === 'input' || p === 'small' ? this.lean : this.room.querySelector(`[data-p=${p}]`); }
   place(l) {

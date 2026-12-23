@@ -11,7 +11,7 @@ console.log(`\n现在请在 ChatGPT 里做三件事（${mins} 分钟内）：\n 
 let last = '', k = 1, page = ''; const st = [], stop = async () => { say('结束，关掉 ChatGPT。'); try { await c.send('Browser.close', {}, undefined, 3000); } catch {} process.exit(0); }; process.on('SIGINT', stop);
 for (const e = Date.now() + mins * 60e3; Date.now() < e && !c.closed; await sleep(250)) {
   try {
-    const v = await ev('window.__probe?__probe.state():null'); if (!v) { await ev(code); continue; }
+    const v = await ev('globalThis.__probe?__probe.state():null'); if (!v) { await ev(code); continue; }
     const j = JSON.stringify(v); if (j === last) continue; last = j; st.push([Date.now(), v]); save('states.json', st);
     const p = [v.page, v.approval + v.request > 0, v.sideCollapsed].join(); if (p !== page && k < 9) { page = p; save(`tree-${++k}.json`, await ev('__probe.tree()')); }
   } catch (e) { if (c.closed) break; }

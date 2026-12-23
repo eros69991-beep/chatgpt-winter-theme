@@ -72,6 +72,11 @@ class Brain {
     this.waiting = false; this.runStart = now; if (this.called) return; this.visitUntil = null; if (this.place === 'near') this.lastVisit = now;
     this._go(this.wasWorking ? 'desk' : 'window', this.wasWorking ? '你确认了，接着干' : '你确认了');
   }
+  // 你切到了别的聊天：之前那边忙不忙不算数，不当成“活干完了”
+  switched(now, busy = false) {
+    this._release(now); this.waiting = false; this.wasWorking = false; this.missedDone = false; this.runStart = busy ? now : null;
+    this.quietSince = this.place === 'desk' && !busy ? now : null;
+  }
   leave(now) { if (this.awaySince === null) this.awaySince = now; }
   back(now) {
     if (this.awaySince === null) return;
