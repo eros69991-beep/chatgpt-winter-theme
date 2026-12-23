@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { launch } from './pipe.mjs';
 import { ROOT } from './bundle.mjs';
-import { MainWindow } from './window.mjs';
+import { MainWindow, isMainUrl } from './window.mjs';
 import { DevTools } from './dev.mjs';
 
 const MEMORY = path.join(ROOT, '.memory.json');   // 她上次什么时候来过
@@ -31,7 +31,7 @@ function say(message) {
 // 带了其他启动参数，就是在用仿真页测试
 function isMainWindow(url) {
   if (extraArgs.length) return /^(file|http):/.test(url);
-  return url.startsWith('app:') && !/detached|prewarm/.test(url);
+  return isMainUrl(url);
 }
 
 function readMemory() {

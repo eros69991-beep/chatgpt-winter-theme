@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launch, attach, run } from './pipe.mjs';
+import { isMainUrl } from './window.mjs';
 const D = path.dirname(fileURLToPath(import.meta.url)),
   OUT = path.join(D, '../probe-out'),
   bin = process.argv[2],
@@ -19,7 +20,7 @@ const save = (n, o) => fs.writeFileSync(path.join(OUT, n), JSON.stringify(o, nul
 say('正在打开 ChatGPT……');
 const c = launch(bin, extra),
   test = !!extra.length;
-const s = await attach(c, u => (test ? u.startsWith('file:') : u.startsWith('app:') && !/detached|prewarm/.test(u)));
+const s = await attach(c, u => (test ? u.startsWith('file:') : isMainUrl(u)));
 if (!s) {
   try {
     save(

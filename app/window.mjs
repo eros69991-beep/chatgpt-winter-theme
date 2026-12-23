@@ -7,6 +7,20 @@ const WORLD = 'winter';           // 主题跑在自己单独的环境里，和�
 const SCRIPT_TIMEOUT_MS = 20000;
 const DAY = { from: 7, to: 17 };  // 早 7 点到晚 5 点是白天
 
+// 这些小窗口用的是和主窗口一样的页面，靠网址里的 initialRoute 区分：桌宠悬浮窗、快速提问小窗
+const SMALL_WINDOW_ROUTES = ['/avatar-overlay', '/spotlight'];
+
+// 是不是 ChatGPT 的主窗口。单独弹出的聊天（detached-window.html）和各种小窗口都保持原版：放不下房间，她也没地方站
+export function isMainUrl(text) {
+  if (!URL.canParse(text)) return false;
+  const url = new URL(text);
+  if (url.protocol !== 'app:' || /detached|prewarm/.test(text)) return false;
+  const route = url.searchParams.get('initialRoute')
+    ?? new URLSearchParams(url.hash.slice(1)).get('initialRoute')
+    ?? '';
+  return !SMALL_WINDOW_ROUTES.some(small => route.startsWith(small));
+}
+
 export class MainWindow {
   // isMain：给一个网址，回答是不是主窗口
   constructor(chat, isMain, onClosed) {
