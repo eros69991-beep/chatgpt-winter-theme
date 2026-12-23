@@ -408,7 +408,7 @@ class Stage {
     for (const n in H) this.el(n).append(pc(n, { x: SPOT[n].x * 1920, y: SPOT[n].y * 1080, w: SPOT[n].w * 1920, h: H[n] }));
     this.el('table').append(pc('table')); this.lean.append(pc('input'));
     // 点她：只有她身上能点，空白处不挡
-    for (const n of ['window', 'desk', 'table', 'input']) { const b = document.createElement('button'); b.type = 'button'; b.className = 'st-hit'; b.setAttribute('aria-label', n === 'table' || n === 'input' ? '让她回去' : '叫她过来'); b.onmousedown = e => e.preventDefault(); /* 不抢输入框的光标 */ b.onclick = () => this.onpoke && this.onpoke(); this.el(n).append(b); }
+    for (const n of ['window', 'desk', 'table', 'input']) { const b = document.createElement('button'); b.type = 'button'; b.className = 'st-hit'; b.setAttribute('aria-label', n === 'table' || n === 'input' ? '让她回去' : '叫她过来'); b.onmousedown = e => e.preventDefault(); /* 不抢输入框的光标 */ b.onclick = () => { const t = performance.now(); if (t - (this.pokedAt || -1e9) < 900) return; this.pokedAt = t; this.onpoke && this.onpoke(); }; /* 连点只算一下 */ this.el(n).append(b); }
   }
   _pair(n) { return `<img class="dy" src="${this.base}${n}-day.webp" alt=""><img class="nt" src="${this.base}${n}-night.webp" alt="">`; }
   mount(leanHost, fxCanvas) { leanHost.append(this.lean); this.fx = new SnowBurst(fxCanvas); }
@@ -454,6 +454,7 @@ function relayout(){const pr=$('pit').getBoundingClientRect(),pw=pr.width-12,ph=
  px($('top'),{left:side+14});snowcap(l.composer.w);$('top').style.right=right+14+'px';$('top').style.justifyContent='space-between';
  $('veil').style.cssText=`width:100%;opacity:${home?0:1};background:rgba(var(--veil),${l.tier==='small'?.45:0})`;
  const foot=brain&&brain.waiting&&l.tier==='small'?l.lean.h*.8:0;px($('scroll'),{left:l.text.x-4,width:l.text.w+8,height:l.composer.y-62-22-foot});
+ $('scroll').style.pointerEvents=home?'none':'';   // 新聊天页是空的，别盖住她
  const hw=250;px($('hero'),{left:side+l.main/2-hw/2,width:hw,top:l.composer.y-78});
  $('w').value=S.W;$('wv').textContent=`${S.W}×${S.H}，剩 ${l.main}`;act(false);if(stick)toEnd()}
 let mode='auto';const setT=()=>{const h=new Date().getHours();win.dataset.t=mode==='auto'?(h>=7&&h<17?'day':'night'):mode};

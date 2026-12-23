@@ -54,6 +54,7 @@ function relayout(){const pr=$('pit').getBoundingClientRect(),pw=pr.width-12,ph=
  px($('top'),{left:side+14});snowcap(l.composer.w);$('top').style.right=right+14+'px';$('top').style.justifyContent='space-between';
  $('veil').style.cssText=`width:100%;opacity:${home?0:1};background:rgba(var(--veil),${l.tier==='small'?.45:0})`;
  const foot=brain&&brain.waiting&&l.tier==='small'?l.lean.h*.8:0;px($('scroll'),{left:l.text.x-4,width:l.text.w+8,height:l.composer.y-62-22-foot});
+ $('scroll').style.pointerEvents=home?'none':'';   // 新聊天页是空的，别盖住她
  const hw=250;px($('hero'),{left:side+l.main/2-hw/2,width:hw,top:l.composer.y-78});
  $('w').value=S.W;$('wv').textContent=`${S.W}×${S.H}，剩 ${l.main}`;act(false);if(stick)toEnd()}
 let mode='auto';const setT=()=>{const h=new Date().getHours();win.dataset.t=mode==='auto'?(h>=7&&h<17?'day':'night'):mode};

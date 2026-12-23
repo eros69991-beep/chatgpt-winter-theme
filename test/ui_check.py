@@ -33,6 +33,10 @@ with sync_playwright() as p:
                         ck(s['hero']['b']-s['hero']['y']<62,f'{tag}：新聊天标题换行了')
                         if s['she']:ck(not hit(s['hero'],s['she'],4),f'{tag}：新聊天标题挡住她')
                         ck(not hit(s['hero'],s['input']),f'{tag}：标题压到输入框')
+                    for pl in('window','desk','near'):          # 新聊天页也要点得到她：空白聊天区不能盖住
+                        g.evaluate("p=>__t.go(p)",pl);g.wait_for_timeout(40);s=g.evaluate(JS)
+                        if s['she']:
+                            hd=head(s['she'],s['last']);ck(g.evaluate("([x,y])=>{const w=document.getElementById('win'),k=w.getBoundingClientRect(),q=k.width/w.offsetWidth,e=document.elementFromPoint(k.x+x*q,k.y+y*q);return!!e&&e.className==='st-hit'}",[(hd['x']+hd['r'])/2,(hd['y']+hd['b'])/2]),f'{tag} 新聊天 {s["last"]}：点不到她')
                     g.evaluate('''()=>{__t.home(false);const m=document.getElementById('msgs');m.innerHTML='';for(let i=0;i<7;i++){for(const[c,t]of[['xm-u','帮我看看这段为什么会报错'],['xm-a','先看结论：少了一个判断。空列表进来的时候，第一项是 undefined，后面取它的名字就会报错。加一行提前返回就好。']]){const d=document.createElement('div');d.className=c;d.textContent=t;m.append(d)}}
                       const a=document.createElement('div');a.className='xm-ask';a.innerHTML='需要你确认：允许运行 npm install 吗？<div><button class=ok>允许</button><button>停掉</button></div>';m.append(a);__t.relayout()}''')
                     for pl in('window','desk','near'):

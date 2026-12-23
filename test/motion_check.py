@@ -63,6 +63,8 @@ with sync_playwright() as p:
     g.mouse.click(*pt('window',.8,.15));g.wait_for_timeout(700);ck(g.evaluate("()=>__t.last")=='window','点她旁边的窗户，她也过来了')
     g.focus('#q');g.mouse.click(*pt('window',.4,.5));g.wait_for_timeout(900);ck(g.evaluate("()=>__t.last")=='table','点她，她没过来');ck(g.evaluate("()=>document.activeElement.id")=='q','点她以后，输入框的光标丢了')
     g.mouse.click(*pt('table',.45,.5));g.wait_for_timeout(900);ck(g.evaluate("()=>__t.last")=='window','再点她，她没回去')
+    g.mouse.dblclick(*pt('window',.4,.5));g.wait_for_timeout(1300);ck(g.evaluate("()=>__t.last")=='table','连点两下，她刚过来就被点回去了');g.mouse.click(*pt('table',.45,.5));g.wait_for_timeout(1300);ck(g.evaluate("()=>__t.last")=='window','连点以后再点，她没回去')
+    g.evaluate("()=>__t.home(true)");g.wait_for_timeout(300);g.mouse.click(*pt('window',.4,.5));g.wait_for_timeout(1300);ck(g.evaluate("()=>__t.last")=='table','新聊天页点她，她没过来');g.mouse.click(*pt('table',.45,.5));g.wait_for_timeout(1300);g.evaluate("()=>__t.home(false)")
     # 离开电脑前一阵，图要放掉；再去还能动
     g.evaluate("()=>{__t.stage.loops.c.dropMs=400;__t.go('desk')}");g.wait_for_timeout(1200);g.evaluate("()=>__t.go('window')");g.wait_for_timeout(1300);ck(not g.evaluate("()=>Object.keys(__t.stage.loops.img).some(k=>k.startsWith('desk'))"),'离开电脑前很久，图没放掉')
     ck(g.evaluate("()=>getComputedStyle(document.querySelector('.st-who[data-p=desk] .dy')).visibility")=='visible','图放掉后静止图没恢复')
