@@ -6,9 +6,10 @@ class Stage {
     this.room = root.firstChild; this.lean = document.createElement('div'); this.lean.className = 'st-who st-lean'; this.lean.dataset.p = 'input'; this.lean.innerHTML = this._pair('lean');
     this.still = matchMedia('(prefers-reduced-motion:reduce)').matches;
     this.loops = new Loops(base, cfg, { still: this.still, theme: () => (root.closest('[data-t]') || root).dataset.t });
-    this.room.insertBefore(this.loops.fire, this.room.querySelector('.st-glow')); this.el('window').append(this.loops.idle);
-    const pc = (e, s, b) => { e.style.left = (s.x - b.x) / b.w * 100 + '%'; e.style.top = (s.y - b.y) / b.h * 100 + '%'; e.style.width = s.w / b.w * 100 + '%'; };
-    pc(this.loops.fire, SHEET.fire, { x: 0, y: 0, w: 1920, h: 1080 }); pc(this.loops.idle, SHEET.idle, { x: SPOT.window.x * 1920, y: SPOT.window.y * 1080, w: SPOT.window.w * 1920, h: 401 });
+    const pc = (n, b) => { const e = this.loops.cv[n], s = PACK[n]; e.style.left = (s.x - b.x) / b.w * 100 + '%'; e.style.top = (s.y - b.y) / b.h * 100 + '%'; e.style.width = s.w / b.w * 100 + '%'; return e; };
+    this.room.insertBefore(pc('fire', { x: 0, y: 0, w: 1920, h: 1080 }), this.room.querySelector('.st-glow'));
+    const H = { window: 401, desk: 517 };   // 静止图的高，用来换算百分比
+    for (const n in H) this.el(n).append(pc(n, { x: SPOT[n].x * 1920, y: SPOT[n].y * 1080, w: SPOT[n].w * 1920, h: H[n] }));
   }
   _pair(n) { return `<img class="dy" src="${this.base}${n}-day.webp" alt=""><img class="nt" src="${this.base}${n}-night.webp" alt="">`; }
   mount(leanHost, fxCanvas) { leanHost.append(this.lean); this.fx = new SnowBurst(fxCanvas); }
@@ -22,7 +23,7 @@ class Stage {
   _mid(p) { const b = this.l.box(p), h = b.h || b.w * 1.15; return [b.x + b.w / 2, b.y + h / 2, Math.max(b.w, h) * .5]; }
   // burst=false：拖窗口时换姿势，只淡入淡出
   show(p, burst = true) {
-    if (p === this.shown) return; const from = this.shown; this.shown = p; clearTimeout(this.tm);
+    if (p === this.shown) return; const from = this.shown; this.shown = p; this.loops.want(p); clearTimeout(this.tm);
     const off = () => { this.root.parentNode.querySelectorAll('.st-who').forEach(e => e.classList.remove('on')); }, on = () => p && this.el(p).classList.add('on');
     if (!burst || this.still || !this.fx) { off(); on(); return; }
     if (from) this.fx.burst(...this._mid(from));

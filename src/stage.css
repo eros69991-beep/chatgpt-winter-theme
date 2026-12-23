@@ -6,4 +6,8 @@
 .st-glow{position:absolute;left:27%;top:48%;width:27%;height:44%;background:radial-gradient(closest-side,rgba(255,150,70,.42),transparent);mix-blend-mode:screen;opacity:.22;animation:stg 1.7s ease-in-out infinite alternate}[data-t=night] .st-glow{opacity:.75}
 @keyframes stg{0%{transform:scale(1)}35%{transform:scale(1.05)}60%{transform:scale(.98)}100%{transform:scale(1.07)}}
 
-.st-idle,.st-fire{position:absolute;height:auto;display:block}.st-idle[hidden],.st-fire[hidden]{display:none}.st-who.live img{visibility:hidden}
+.st-loop{position:absolute;height:auto;display:block}.st-loop[hidden]{display:none}.st-who.live img{visibility:hidden}
+/* 屏幕的光：她在电脑前才微微闪 */
+.st-who[data-p=desk]::after{content:'';position:absolute;left:34%;top:4%;width:115%;height:44%;background:radial-gradient(closest-side,rgba(255,214,240,.5),transparent);mix-blend-mode:screen;opacity:.16;animation:scr 5s ease-in-out infinite}[data-t=night] .st-who[data-p=desk]::after{opacity:.4}
+@keyframes scr{0%,100%{filter:brightness(1)}22%{filter:brightness(1.25)}30%{filter:brightness(.9)}61%{filter:brightness(1.15)}70%{filter:brightness(.95)}}
+@media(prefers-reduced-motion:reduce){.st-glow,.st-who[data-p=desk]::after{animation:none}}

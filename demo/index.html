@@ -21,7 +21,11 @@ html,body{height:100%;margin:0}body{background:#3a2a31;color:#fbeee4;font:15px/1
 .st-glow{position:absolute;left:27%;top:48%;width:27%;height:44%;background:radial-gradient(closest-side,rgba(255,150,70,.42),transparent);mix-blend-mode:screen;opacity:.22;animation:stg 1.7s ease-in-out infinite alternate}[data-t=night] .st-glow{opacity:.75}
 @keyframes stg{0%{transform:scale(1)}35%{transform:scale(1.05)}60%{transform:scale(.98)}100%{transform:scale(1.07)}}
 
-.st-idle,.st-fire{position:absolute;height:auto;display:block}.st-idle[hidden],.st-fire[hidden]{display:none}.st-who.live img{visibility:hidden}
+.st-loop{position:absolute;height:auto;display:block}.st-loop[hidden]{display:none}.st-who.live img{visibility:hidden}
+/* 屏幕的光：她在电脑前才微微闪 */
+.st-who[data-p=desk]::after{content:'';position:absolute;left:34%;top:4%;width:115%;height:44%;background:radial-gradient(closest-side,rgba(255,214,240,.5),transparent);mix-blend-mode:screen;opacity:.16;animation:scr 5s ease-in-out infinite}[data-t=night] .st-who[data-p=desk]::after{opacity:.4}
+@keyframes scr{0%,100%{filter:brightness(1)}22%{filter:brightness(1.25)}30%{filter:brightness(.9)}61%{filter:brightness(1.15)}70%{filter:brightness(.95)}}
+@media(prefers-reduced-motion:reduce){.st-glow,.st-who[data-p=desk]::after{animation:none}}
 /* 冬日限定皮肤：结霜的玻璃、积雪、圣诞红 */
 .xm{--ink:#2c1f1f;--dim:#75615d;--panel:#f7f2ec;--panel2:rgba(255,253,250,.90);--line:rgba(120,70,60,.24);--gold:#b5813a;--wine:#ab2230;--wine2:#8b1924;--rose:rgba(171,34,48,.09);--veil:250,246,241;--code:rgba(252,248,243,.93);--shadow:rgba(90,50,40,.20);--dg:#fffdf8;--do:#6d5550;--dy:#d9a95a;--dh:#6b4a3a;--dh2:#3a2620;--dt:rgba(120,70,60,.16);--snow:#fff;--snow2:#d9e4ee;--side:url(../assets/side-day.webp);color-scheme:light;color:var(--ink)}
 .xm[data-t=night]{--ink:#f7ece3;--dim:#c4aca4;--panel:#1d191f;--panel2:rgba(38,27,30,.88);--line:rgba(255,220,195,.17);--gold:#eab467;--wine:#b32635;--wine2:#8c1a27;--rose:rgba(255,200,180,.09);--veil:24,16,19;--code:rgba(20,14,17,.92);--shadow:rgba(0,0,0,.45);--dg:#f6efe8;--do:#3a2a2c;--dy:#e0b066;--dh:#8a634c;--dh2:#2c1c18;--dt:rgba(255,225,205,.16);--side:url(../assets/side-night.webp);--snow:#eef4fb;--snow2:#a9bfd4;color-scheme:dark}
@@ -86,9 +90,12 @@ const CONFIG = {
   longAwayMs: 30 * 60e3,       // 离开多久算“好久不见”
   visitStayMs: 6e3,            // 过来后看你多久
   idleLoopMs: 6e3,             // 窗台上尾巴、发梢摆一圈多久
+  deskLoopMs: 5e3,             // 电脑前打字一圈多久（敲一阵、停一下）
   fireLoopMs: 3e3,             // 炉火一圈多久
   blinkEveryMs: [4e3, 13e3],   // 隔多久眨一次眼（随机取）
   blinkShutMs: 120,            // 闭眼多久
+  blinkHalfMs: 45,             // 半闭的过渡多久
+  dropMs: 60e3,                // 离开一个位置多久后，把那里的动画图从内存里放掉
 };
 
 
@@ -300,11 +307,12 @@ ${leg}<path d="${fin}" fill="var(--dy)" stroke="var(--do)" stroke-width=".7" str
 }
 
 
-// 小动静：窗台上的她和炉火。只播精灵表，不碰聊天内容。坐标是 1920×1080 房间图里的像素，由 tools/idle.py 算出。
-const SHEET = {
-  idle: { x: 941, y: 419, w: 334, h: 402, n: 40, col: 8 },
-  blink: { x: 1022, y: 470, w: 38, h: 38, n: 40, col: 40 },
-  fire: { x: 700, y: 585, w: 150, h: 140, n: 36, col: 6 },
+// 小动静：她和炉火。只播精灵表，不碰聊天内容。坐标是 1920×1080 房间图里的像素，由 tools/ 里的做图脚本算出。
+// blink.states：1 = 只有闭眼；2 = 先半闭再闭（脸大的时候用）
+const PACK = {
+  fire: { file: 'fire', x: 700, y: 585, w: 150, h: 140, n: 36, col: 6, ms: 'fireLoopMs' },
+  window: { file: 'idle', x: 941, y: 419, w: 334, h: 402, n: 40, col: 8, ms: 'idleLoopMs', blink: { file: 'blink', x: 81, y: 51, w: 38, h: 38, col: 40, states: 1 } },
+  desk: { file: 'desk-loop', x: 1467, y: 497, w: 302, h: 522, n: 50, col: 8, ms: 'deskLoopMs', blink: { file: 'desk-blink', x: 144, y: 80, w: 36, h: 34, col: 10, states: 1 } },
 };
 // 一圈里播到第几格：i 是当前格，j 是下一格，f 是两格之间的比例
 const loopPos = (t, ms, n) => { const p = (t % ms + ms) % ms / ms * n, i = Math.floor(p) % n; return { i, j: (i + 1) % n, f: p - Math.floor(p) }; };
@@ -312,36 +320,54 @@ const cell = (s, i) => [i % s.col * s.w, Math.floor(i / s.col) * s.h, s.w, s.h];
 class Blink {
   constructor(cfg, rand = Math.random) { this.c = cfg; this.r = rand; this.at = null; }
   _next(t) { const [a, b] = this.c.blinkEveryMs; this.at = t + a + (b - a) * this.r(); }
-  shut(t) { if (this.at === null) this._next(t); if (t < this.at) return false; if (t < this.at + this.c.blinkShutMs) return true; this._next(t); return false; }
+  // 0 睁着，1 半闭，2 闭着
+  level(t) {
+    if (this.at === null) this._next(t);
+    const u = t - this.at, h = this.c.blinkHalfMs, s = this.c.blinkShutMs;
+    if (u < 0) return 0; if (u < h) return 1; if (u < h + s) return 2; if (u < h * 2 + s) return 1;
+    this._next(t); return 0;
+  }
 }
 // 什么时候该动：系统没开“减少动态效果”，窗口也没被藏起来
 const shouldRun = (still, hidden) => !still && !hidden;
 class Loops {
   constructor(base, cfg, { still, theme }) {
-    this.base = base; this.c = cfg; this.still = still; this.theme = () => theme() === 'night' ? 'night' : 'day'; this.img = {}; this.blink = new Blink(cfg); this.timer = 0; this.k = null; this.last = 0;
-    const cv = n => { const c = document.createElement('canvas'); c.width = SHEET[n].w; c.height = SHEET[n].h; c.className = 'st-' + n; c.hidden = true; return c; };
-    this.idle = cv('idle'); this.fire = cv('fire');
-    if (!still) { document.addEventListener('visibilitychange', () => this.sync()); this._load(this.theme()).then(() => { this.sync(); this._load(this.theme() === 'night' ? 'day' : 'night'); }); }
+    this.base = base; this.c = cfg; this.still = still; this.theme = () => theme() === 'night' ? 'night' : 'day'; this.img = {}; this.blink = new Blink(cfg); this.timer = 0; this.k = null; this.last = 0; this.cv = {}; this.seen = {}; this.t0 = {};
+    for (const n in PACK) { const c = this.cv[n] = document.createElement('canvas'); c.width = PACK[n].w; c.height = PACK[n].h; c.className = 'st-loop'; c.dataset.loop = n; c.hidden = true; }
+    if (!still) { document.addEventListener('visibilitychange', () => this.sync()); Promise.all(['fire', 'window'].map(n => this._load(n, this.theme()))).then(() => this.sync()); }
   }
-  _load(t) { if (!this.img[t]) { const o = this.img[t] = { ok: false }; o.p = Promise.all(['idle', 'blink', 'fire'].map(n => { const i = o[n] = new Image(); i.src = `${this.base}${n}-${t}.webp`; return i.decode(); })).then(() => { o.ok = true; }).catch(() => {}); } return this.img[t].p; }   // 图没读到就一直用静止图
+  // 图没读到就一直用静止图
+  _load(n, t) {
+    const k = n + '-' + t; if (!this.img[k]) {
+      const o = this.img[k] = { ok: false }, get = f => { const i = new Image(); i.src = `${this.base}${f}-${t}.webp`; return i.decode().then(() => i); }, P = PACK[n];
+      o.p = Promise.all([get(P.file), P.blink && get(P.blink.file)]).then(([a, b]) => { o.loop = a; o.blink = b; o.ok = true; }).catch(() => {});
+    } return this.img[k].p;
+  }
+  want(n) { if (!this.still && PACK[n]) this._load(n, this.theme()); }   // 瞬移刚开始就去读，人到时正好能动
   sync() { const run = shouldRun(this.still, document.hidden); if (run && !this.timer) { this.last = performance.now(); this.timer = setInterval(() => this.tick(performance.now()), 50); this.tick(this.last); } else if (!run && this.timer) { clearInterval(this.timer); this.timer = 0; } }
   tick(t) {
-    const want = this.theme() === 'night' ? 1 : 0, need = want ? 'night' : 'day';
-    if (!(this.img[need] && this.img[need].ok)) { this._load(need); if (this.k === null) return; } else if (this.k === null) this.k = want; else this.k += Math.sign(want - this.k) * Math.min(Math.abs(want - this.k), (t - this.last) / 1200);   // 换白天晚上和房间一起慢慢变
-    this.last = t; const D = this.img.day, N = this.img.night, k = this.k;
-    const layers = [[D, 1, k < 1], [N, k, k > 0]].filter(([o, , on]) => on && o && o.ok);
-    this._draw(this.fire, 'fire', loopPos(t, this.c.fireLoopMs, SHEET.fire.n), layers, false);
-    // 她在窗台上才画
-    if (!this.idle.parentNode || this.idle.parentNode.classList.contains('on')) this._draw(this.idle, 'idle', loopPos(t, this.c.idleLoopMs, SHEET.idle.n), layers, this.blink.shut(t));
-  }
-  _draw(cv, n, p, layers, shut) {
-    const g = cv.getContext('2d'), s = SHEET[n]; g.globalAlpha = 1; g.clearRect(0, 0, s.w, s.h);
-    for (const [o, a] of layers) {
-      g.globalAlpha = a; g.drawImage(o[n], ...cell(s, p.i), 0, 0, s.w, s.h);
-      if (p.f > .02) { g.globalAlpha = a * p.f; g.drawImage(o[n], ...cell(s, p.j), 0, 0, s.w, s.h); }
-      if (shut) { const b = SHEET.blink; g.globalAlpha = a; g.drawImage(o.blink, ...cell(b, p.f < .5 ? p.i : p.j), b.x - s.x, b.y - s.y, b.w, b.h); }
+    const to = this.theme() === 'night' ? 1 : 0; if (this.k === null) this.k = to;
+    this.k += Math.sign(to - this.k) * Math.min(Math.abs(to - this.k), (t - this.last) / 1200); this.last = t;   // 换白天晚上，和房间一起慢慢变
+    const lv = this.blink.level(t);
+    for (const n in PACK) {
+      const cv = this.cv[n], who = cv.parentNode; if (!who) continue;
+      if (n !== 'fire' && !who.classList.contains('on')) { this.t0[n] = null; if (n !== 'window' && this.seen[n] && t - this.seen[n] > this.c.dropMs) this._drop(n); continue; }
+      this.seen[n] = t; this._load(n, this.theme());
+      const D = this.img[n + '-day'], N = this.img[n + '-night'], need = to ? N : D; if (!need.ok && cv.hidden) continue;
+      let L = [[D, 1, this.k < 1], [N, this.k, this.k > 0]].filter(([o, , on]) => on && o && o.ok); if (!L.length) continue; if (L.length === 1) L = [[L[0][0], 1]];
+      if (this.t0[n] == null) this.t0[n] = t;
+      this._draw(cv, PACK[n], loopPos(t - this.t0[n], this.c[PACK[n].ms], PACK[n].n), L, lv);
+      if (cv.hidden) { cv.hidden = false; who.classList.add('live'); }
     }
-    if (cv.hidden) { cv.hidden = false; if (cv.parentNode) cv.parentNode.classList.add('live'); }
+  }
+  _drop(n) { delete this.img[n + '-day']; delete this.img[n + '-night']; delete this.seen[n]; this.cv[n].hidden = true; this.cv[n].parentNode.classList.remove('live'); }
+  _draw(cv, s, p, layers, lv) {
+    const g = cv.getContext('2d'); g.globalAlpha = 1; g.clearRect(0, 0, s.w, s.h);
+    for (const [o, a] of layers) {
+      g.globalAlpha = a; g.drawImage(o.loop, ...cell(s, p.i), 0, 0, s.w, s.h);
+      if (p.f > .02) { g.globalAlpha = a * p.f; g.drawImage(o.loop, ...cell(s, p.j), 0, 0, s.w, s.h); }
+      const b = s.blink; if (!b) continue; const st = lv - 3 + b.states; if (lv && st >= 0) { g.globalAlpha = a; g.drawImage(o.blink, ...cell(b, st * s.n + (p.f < .5 ? p.i : p.j)), b.x, b.y, b.w, b.h); }
+    }
   }
 }
 
@@ -354,9 +380,10 @@ class Stage {
     this.room = root.firstChild; this.lean = document.createElement('div'); this.lean.className = 'st-who st-lean'; this.lean.dataset.p = 'input'; this.lean.innerHTML = this._pair('lean');
     this.still = matchMedia('(prefers-reduced-motion:reduce)').matches;
     this.loops = new Loops(base, cfg, { still: this.still, theme: () => (root.closest('[data-t]') || root).dataset.t });
-    this.room.insertBefore(this.loops.fire, this.room.querySelector('.st-glow')); this.el('window').append(this.loops.idle);
-    const pc = (e, s, b) => { e.style.left = (s.x - b.x) / b.w * 100 + '%'; e.style.top = (s.y - b.y) / b.h * 100 + '%'; e.style.width = s.w / b.w * 100 + '%'; };
-    pc(this.loops.fire, SHEET.fire, { x: 0, y: 0, w: 1920, h: 1080 }); pc(this.loops.idle, SHEET.idle, { x: SPOT.window.x * 1920, y: SPOT.window.y * 1080, w: SPOT.window.w * 1920, h: 401 });
+    const pc = (n, b) => { const e = this.loops.cv[n], s = PACK[n]; e.style.left = (s.x - b.x) / b.w * 100 + '%'; e.style.top = (s.y - b.y) / b.h * 100 + '%'; e.style.width = s.w / b.w * 100 + '%'; return e; };
+    this.room.insertBefore(pc('fire', { x: 0, y: 0, w: 1920, h: 1080 }), this.room.querySelector('.st-glow'));
+    const H = { window: 401, desk: 517 };   // 静止图的高，用来换算百分比
+    for (const n in H) this.el(n).append(pc(n, { x: SPOT[n].x * 1920, y: SPOT[n].y * 1080, w: SPOT[n].w * 1920, h: H[n] }));
   }
   _pair(n) { return `<img class="dy" src="${this.base}${n}-day.webp" alt=""><img class="nt" src="${this.base}${n}-night.webp" alt="">`; }
   mount(leanHost, fxCanvas) { leanHost.append(this.lean); this.fx = new SnowBurst(fxCanvas); }
@@ -370,7 +397,7 @@ class Stage {
   _mid(p) { const b = this.l.box(p), h = b.h || b.w * 1.15; return [b.x + b.w / 2, b.y + h / 2, Math.max(b.w, h) * .5]; }
   // burst=false：拖窗口时换姿势，只淡入淡出
   show(p, burst = true) {
-    if (p === this.shown) return; const from = this.shown; this.shown = p; clearTimeout(this.tm);
+    if (p === this.shown) return; const from = this.shown; this.shown = p; this.loops.want(p); clearTimeout(this.tm);
     const off = () => { this.root.parentNode.querySelectorAll('.st-who').forEach(e => e.classList.remove('on')); }, on = () => p && this.el(p).classList.add('on');
     if (!burst || this.still || !this.fx) { off(); on(); return; }
     if (from) this.fx.burst(...this._mid(from));
