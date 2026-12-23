@@ -29,7 +29,7 @@ GET='''n=>{const c=document.querySelector('.st-'+n);return{hidden:c.hidden,d:[..
 def grab(g,k,s):r=g.evaluate(GET,k);return r['hidden'],np.array(r['d'],float).reshape(s['h'],s['w'],4)
 with sync_playwright() as p:
     exe='/usr/bin/google-chrome';b=p.chromium.launch(**({'executable_path':exe} if os.path.exists(exe) else {'channel':'chrome'}),args=['--allow-file-access-from-files','--no-sandbox'])
-    g=b.new_page(viewport={'width':1940,'height':1220});err=[];g.on('pageerror',lambda e:err.append(str(e)));g.goto((ROOT/'demo/index.html').as_uri());g.wait_for_timeout(1800)   # 等她开场过来看完，再叫回窗台
+    g=b.new_page(viewport={'width':1940,'height':1220});err=[];g.on('pageerror',lambda e:err.append(str(e)));g.on('requestfailed',lambda r:err.append('图没读到 '+r.url.split('/')[-1]) if r.url.startswith('file:') else None);g.goto((ROOT/'demo/index.html').as_uri());g.wait_for_timeout(1800)   # 等她开场过来看完，再叫回窗台
     for t in('day','night','day'):
         g.evaluate("t=>{__t.theme(t);__t.go('window')}",t);g.wait_for_timeout(2600)
         for k,s in(('idle',IDLE),('fire',FIRE)):

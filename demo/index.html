@@ -318,10 +318,10 @@ class Blink {
 const shouldRun = (still, hidden) => !still && !hidden;
 class Loops {
   constructor(base, cfg, { still, theme }) {
-    this.base = base; this.c = cfg; this.still = still; this.theme = theme; this.img = {}; this.blink = new Blink(cfg); this.timer = 0; this.k = null; this.last = 0;
+    this.base = base; this.c = cfg; this.still = still; this.theme = () => theme() === 'night' ? 'night' : 'day'; this.img = {}; this.blink = new Blink(cfg); this.timer = 0; this.k = null; this.last = 0;
     const cv = n => { const c = document.createElement('canvas'); c.width = SHEET[n].w; c.height = SHEET[n].h; c.className = 'st-' + n; c.hidden = true; return c; };
     this.idle = cv('idle'); this.fire = cv('fire');
-    if (!still) { document.addEventListener('visibilitychange', () => this.sync()); this._load(theme()).then(() => { this.sync(); this._load(theme() === 'night' ? 'day' : 'night'); }); }
+    if (!still) { document.addEventListener('visibilitychange', () => this.sync()); this._load(this.theme()).then(() => { this.sync(); this._load(this.theme() === 'night' ? 'day' : 'night'); }); }
   }
   _load(t) { if (!this.img[t]) { const o = this.img[t] = { ok: false }; o.p = Promise.all(['idle', 'blink', 'fire'].map(n => { const i = o[n] = new Image(); i.src = `${this.base}${n}-${t}.webp`; return i.decode(); })).then(() => { o.ok = true; }).catch(() => {}); } return this.img[t].p; }   // 图没读到就一直用静止图
   sync() { const run = shouldRun(this.still, document.hidden); if (run && !this.timer) { this.last = performance.now(); this.timer = setInterval(() => this.tick(performance.now()), 50); this.tick(this.last); } else if (!run && this.timer) { clearInterval(this.timer); this.timer = 0; } }
