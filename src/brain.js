@@ -14,6 +14,7 @@ class Brain {
     this.missedDone = false;   // 离开期间有长活干完
     this.quietSince = null;    // 在电脑前闲下来的时刻
     this.visitUntil = null;
+    this.called = false;       // 你点她叫来的，不会自己走
     this.glanceAt = null;
     this.untilGlance = this._pickInt(cfg.glanceEvery);
   }
@@ -23,9 +24,20 @@ class Brain {
   _go(place, why) { if (place !== this.place) { this.place = place; this.glanceAt = null; this.out.go(place, why); } }
   _visit(now, why, { force = false, until = now + this.c.visitStayMs } = {}) {
     if (!force && now - this.lastVisit < this.c.visitCooldownMs) return false;
+    if (this.called) return true;                 // 已经在你面前了
     if (!force) this.lastVisit = now;
     this.visitUntil = until; this._go('near', why); return true;
   }
+  // 点她：不在面前就过来，在面前就回去。不算次数
+  poke(now) {
+    if (this.place === 'near') {
+      this.called = false; this.visitUntil = null; this.quietSince = null; this.lastVisit = now;   // 刚被点走，别马上又来
+      const busy = this._busy(now); return void this._go(busy ? 'desk' : 'window', '你点了她，回去了');
+    }
+    if (this._busy(now)) { this.visitUntil = now + this.c.visitStayMs; return void this._go('near', '你点了她（还在干活，待一会儿）'); }
+    this.called = true; this.visitUntil = null; this.quietSince = null; this._go('near', '你点了她');
+  }
+  _busy(now) { return this.runStart !== null && now - this.runStart >= this.c.longWorkMs; }
   open(now, day) {
     if (day === this.lastDay) return;
     this.lastDay = day; this._visit(now, '今天第一次打开');
@@ -37,7 +49,7 @@ class Brain {
     if (this.place === 'window') this.glanceAt = now + this._pick(this.c.glanceDelayMs);
   }
   // 等确认时你没点按钮，而是直接停掉或发了新消息：别卡在近处
-  _release(now) { if (this.waiting && this.visitUntil === Infinity) this.visitUntil = now; }
+  _release(now) { if (this.waiting && this.visitUntil === Infinity) { this.visitUntil = now; this.lastVisit = now; } }
   replyStart(now) { this._release(now); this.runStart = now; this.waiting = false; this.quietSince = null; }
   replyEnd(now) {
     if (this.runStart === null && !this.waiting) return;
@@ -47,7 +59,7 @@ class Brain {
     if (this.place === 'desk') this.quietSince = now;
     if (!long) return;
     if (this.awaySince !== null) this.missedDone = true;
-    else if (this.place === 'desk') this.out.gesture('smile', '活干完了，你在看着');
+    else if (!this._visit(now, '活干完了，拿给你看') && this.place === 'desk') this.out.gesture('smile', '活干完了（刚来过，不再过来）');
   }
   needInput(now) {
     if (this.waiting) return;
@@ -57,7 +69,7 @@ class Brain {
   }
   inputGiven(now) {
     if (!this.waiting) return;
-    this.waiting = false; this.visitUntil = null; this.runStart = now;
+    this.waiting = false; this.runStart = now; if (this.called) return; this.visitUntil = null; if (this.place === 'near') this.lastVisit = now;
     this._go(this.wasWorking ? 'desk' : 'window', this.wasWorking ? '你确认了，接着干' : '你确认了');
   }
   leave(now) { if (this.awaySince === null) this.awaySince = now; }
@@ -68,15 +80,16 @@ class Brain {
     if (this.waiting) return void this._visit(now, '在等你确认', { force: true, until: Infinity });
     if (this.runStart !== null) return;           // 还在忙，不打断
     const why = done ? '活干完了，等你回来看' : gone >= this.c.longAwayMs ? '好久不见' : null;
-    if (why && !this._visit(now, why) && done && this.place === 'desk') this.out.gesture('smile', '活干完了（半小时内来过，不再过来）');
+    if (why && !this._visit(now, why) && done && this.place === 'desk') this.out.gesture('smile', '活干完了（刚来过，不再过来）');
   }
   tick(now) {
+    if (this.called && !this.waiting && this._busy(now)) { this.called = false; this._go('desk', '连续忙了 20 秒以上'); }
     if (this.visitUntil !== null && now >= this.visitUntil) {
       this.visitUntil = null; this.quietSince = null;
-      const busy = this.runStart !== null && now - this.runStart >= this.c.longWorkMs;
+      const busy = this._busy(now);
       this._go(busy ? 'desk' : 'window', busy ? '连续忙了 20 秒以上' : '看过你了，回去喝咖啡');
     }
-    if (this.runStart !== null && this.place === 'window' && now - this.runStart >= this.c.longWorkMs) this._go('desk', '连续忙了 20 秒以上');
+    if (this.place === 'window' && this._busy(now)) this._go('desk', '连续忙了 20 秒以上');
     if (this.quietSince !== null && this.place === 'desk' && this.awaySince === null && now - this.quietSince >= this.c.backToWindowMs) {
       this.quietSince = null; this._go('window', '闲了一分钟，回去喝咖啡');
     }
