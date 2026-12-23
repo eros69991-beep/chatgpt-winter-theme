@@ -1,5 +1,5 @@
 // 打开 ChatGPT 并贴上主题。不改它的文件；这个程序一关，ChatGPT 也会关。
-// 用法：node app/run.mjs <ChatGPT 程序> [--dev] [-- 其他启动参数]
+// 用法：node app/run.mjs <ChatGPT 程序> [--dev] [--via 启动器] [-- 其他启动参数]
 import fs from 'node:fs';
 import path from 'node:path';
 import { launch } from './pipe.mjs';
@@ -19,6 +19,7 @@ const args = process.argv.slice(2);
 const split = args.indexOf('--');
 const extraArgs = split > 0 ? args.slice(split + 1) : [];
 const dev = args.includes('--dev') ? new DevTools() : null;
+const via = args.includes('--via') ? args[args.indexOf('--via') + 1] : null;
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -46,7 +47,7 @@ function saveMemory(memory) {
   fs.writeFileSync(MEMORY, text);
 }
 
-const chat = launch(args[0], extraArgs);
+const chat = launch(args[0], extraArgs, via);
 const win = new MainWindow(chat, isMainWindow, () => say('窗口关了，等它再打开'));
 let failures = 0;
 let retryAt = 0;

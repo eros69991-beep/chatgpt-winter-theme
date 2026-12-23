@@ -19,6 +19,7 @@ class Winter {
     this.state = null;        // 最近一次看到的状态
     this.layout = null;       // 房间、文字、输入框各摆在哪
     this.layoutKey = '';      // 窗口和页面没变，就不用重摆
+    this.wasAway = true;      // 上一次看的时候，你在不在这个窗口
     this.gapStart = 0;        // 页面从什么时候开始空着
     this.cleanups = [];
 
@@ -37,7 +38,6 @@ class Winter {
     this._listen();
     this._observe();
     this.tick();
-    this.brain.open(Date.now(), new Date().toDateString());
     this.timer = setInterval(() => this.tick(), TICK_MS);
   }
 
@@ -147,6 +147,9 @@ class Winter {
     const now = Date.now();
     this.look(burst);
     this.watch.feed(this.state, now);
+    // 窗口在后台藏着不算“今天第一次打开”，等你真的把它叫出来才算
+    if (!this.state.away && this.wasAway) this.brain.open(now, new Date().toDateString());
+    this.wasAway = this.state.away;
     this.brain.tick(now);
     this.place(burst);
     this.health.check(this.state, now);

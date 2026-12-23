@@ -4,8 +4,11 @@ import { spawn } from 'node:child_process';
 
 const FIND_EVERY_MS = 500;
 
-export function launch(bin, args = []) {
-  const child = spawn(bin, ['--remote-debugging-pipe', ...args], {
+// via：先交给它，由它去启动 ChatGPT，见 mac/own.c
+export function launch(bin, args = [], via = null) {
+  const command = [bin, '--remote-debugging-pipe', ...args];
+  if (via) command.unshift(via);
+  const child = spawn(command[0], command.slice(1), {
     stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'],
   });
   const [, , stderr, input, output] = child.stdio;

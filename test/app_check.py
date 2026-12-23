@@ -117,6 +117,10 @@ with sync_playwright() as p:
         g.evaluate("()=>mock.theme('dark')");w(1200);z=grab('window');ck(z!=x,'切走时换成晚上，她还是白天的样子');w(600);ck(z==grab('window'),'换完晚上没停下来');ck(g.evaluate("()=>__xm.w.stage.loops.timer")==0,'切走了定时器还在')
         g.evaluate("()=>{delete __xm.w.stage.loops.blink.level;away(false)}");w(900);ck(z!=grab('window') and glow(),'切回来没接着动')
         g.evaluate("()=>{document.hasFocus=()=>false}");w(500);ck(g.evaluate("()=>__xm.w.stage.loops.timer")==0,'没收到 blur，就没停');g.evaluate("()=>{delete document.hasFocus;mock.theme('light')}");w(1500)
+    # —— 藏在后台时不算今天第一次打开，叫出来才过来 ——
+    if not Q:
+        g.evaluate("()=>{document.hasFocus=()=>false;mock.set({kind:'work',page:'chat',busy:false,ask:false,ended:'done',turns:1,id:'a'})}");start("{lastDay:'昨天',lastVisit:0}");w(1500);ck(st()['at']=='window','窗口还藏着，她就过来了')
+        g.evaluate("()=>{delete document.hasFocus}");w(1500);ck(st()['at']=='table','今天第一次把窗口叫出来，她没过来');start(NOMEM);w(600)
     # —— 三个开关：点水晶球打开，每个都管用，记得住，关掉主题后还打得开 ——
     if not Q:
         g.set_viewport_size({'width':1408,'height':798});g.evaluate("()=>{mock.theme('light');mock.side(true);mock.right(false);mock.set({kind:'work',page:'chat',busy:false,ask:false,ended:'done',turns:1,id:'a'})}");start(NOMEM);w(1500)
