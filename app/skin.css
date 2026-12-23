@@ -22,10 +22,16 @@
 html[data-xm] {
   --melt: rgba(240, 240, 241, 0.74);
   --box: #fdfaf6;
+  --edge: rgba(120, 70, 60, 0.3);
+  --shine: #fff;
+  --lift: 0 1px 2px rgba(90, 50, 40, 0.22), 0 6px 18px rgba(110, 60, 35, 0.3);
 }
 html[data-xm='night'] {
   --melt: rgba(27, 25, 32, 0.72);
   --box: #271c20;
+  --edge: rgba(0, 0, 0, 0.5);
+  --shine: rgba(255, 226, 204, 0.24);
+  --lift: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 16px rgba(0, 0, 0, 0.32);
 }
 html.xm-over,
 html.xm-over * {
@@ -304,8 +310,12 @@ html[data-xm] :is(:--workTurn :--messagePart:not(:--userAnchor, :has(:--userBubb
   inset: 0;
   z-index: -1;
   background: var(--panel2);
-  border: 1px solid var(--line);
+  border: 1px solid var(--edge);
   border-radius: 4px 16px 16px 16px;
+  /* 贴着边内侧一圈亮线，外面一层很轻的影子，边缘才利落 */
+  box-shadow:
+    inset 0 0 0 1px var(--shine),
+    var(--lift);
 }
 html[data-xm] :is(:--workTurn :--messagePart:not(:--userAnchor, :has(:--userBubble)), :--chatReply:not([hidden])):has(:--turnActions) {
   padding-bottom: 0;
