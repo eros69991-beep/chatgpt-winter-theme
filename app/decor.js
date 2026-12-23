@@ -3,7 +3,7 @@ const MIN_CAP_WIDTH = 200;   // 输入框比这还窄，就不放积雪
 const DRAGON_WIDTH = 216;
 
 function markSendButtons() {
-  for (const button of document.querySelectorAll(SELECT.composer + ' button[aria-label]')) {
+  for (const button of document.querySelectorAll(`:is(${SELECT.composer}) button[aria-label]`)) {
     const label = button.getAttribute('aria-label');
     button.toggleAttribute('data-xm-send', SEND_LABELS.has(label) || STOP_LABELS.has(label));
   }
@@ -37,7 +37,7 @@ function progressOf(bar) {
 
 // “开始使用”卡片里的长龙：只读进度条上的数字
 function updateDragon() {
-  const bar = [...document.querySelectorAll('aside section [role=progressbar]')].find(isVisible);
+  const bar = [...document.querySelectorAll(SELECT.progressBar)].find(isVisible);
   const card = bar && bar.closest('section');
   for (const old of document.querySelectorAll('.xm-drag')) {
     if (!card || old.parentNode !== card) old.remove();

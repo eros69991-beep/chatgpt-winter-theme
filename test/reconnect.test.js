@@ -99,4 +99,12 @@ test('断线以后主题会自己回来', { skip: !CHROME && '没有 Chrome', ti
     await user.run('document.documentElement.prepend(window.oldHead)');
     await until('页面好了，主题没回来：' + log, themed, 30000);
   });
+  await t.test('ChatGPT 更新后认不出来，退回原版并提示', async () => {
+    await user.close();
+    await user.open(MOCK + '?lose=data-composer-body');
+    await until('没退回原版：' + log, () => /退回原版。没找到：输入框里面/.test(log), 30000);
+    assert.strictEqual(await user.run("document.getElementById('xm-note')?.textContent.includes('输入框里面')"), true);
+    await sleep(4000);
+    assert.strictEqual(await themed(), false, '退回以后又贴上了');
+  });
 });

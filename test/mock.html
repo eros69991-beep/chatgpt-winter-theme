@@ -25,5 +25,9 @@ let list=`<div class="conv" data-thread-find-target="conversation"><div class="c
 if(S.pending)list='<div class="stack"><div data-turn-transcript="live"><div data-transcript-key="p"><div class="u" data-user-message-bubble="true">帮我看看这段为什么会报错</div></div></div></div>';
 if(S.kind==='work')list=`<div class="navi" data-thread-user-message-navigation-content="true">${list}</div>`;
 p.innerHTML=`<div class="scroll" id="sc">${list}</div><div class="foot"><div data-thread-scroll-footer="true">${S.ask?'<div class="ask" data-codex-approval-surface="true">要运行这条命令吗？<button id="ok">允许</button><button id="no">拒绝</button></div>':''}${S.kind==='chat'?chatBox(0):`<div data-codex-composer-root="">${box()}</div>`}</div></div>`;$('sc').scrollTop=1e6}
-window.mock={S,set(o){Object.assign(S,o);draw()},theme(t){document.documentElement.dataset.theme=t},side(v){$('side').classList.toggle('shut',!v)},right(v){$('right').classList.toggle('open',v)}};window.hits=[];document.addEventListener('click',e=>{const b=e.target.closest('button');if(b)hits.push(b.id||b.textContent)});$('tg').onclick=()=>mock.side($('side').classList.contains('shut'));draw();
+// 假装 ChatGPT 更新了：把某个元素的标志换掉，主题就认不出来。find 是 elements.js 里的找法，也可以写在网址里 ?lose=data-xxx
+const lost=new Set();
+function strip(){for(const n of lost)n[0]==='.'?document.querySelectorAll(n).forEach(e=>e.classList.remove(n.slice(1))):document.querySelectorAll(`[${n}]`).forEach(e=>e.removeAttribute(n))}
+function lose(find){for(const m of find.matchAll(/\[([\w-]+)|(\.[\w-]+)/g))lost.add(m[1]||m[2]);strip()}
+window.mock={S,lose,set(o){Object.assign(S,o);draw();strip()},theme(t){document.documentElement.dataset.theme=t},side(v){$('side').classList.toggle('shut',!v)},right(v){$('right').classList.toggle('open',v)}};window.hits=[];document.addEventListener('click',e=>{const b=e.target.closest('button');if(b)hits.push(b.id||b.textContent)});$('tg').onclick=()=>mock.side($('side').classList.contains('shut'));draw();const L=new URLSearchParams(location.search).get('lose');if(L)lose(`[${L}]`);
 </script></body></html>

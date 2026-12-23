@@ -94,6 +94,7 @@ export class MainWindow {
   }
 
   removeTheme() { return this.run('__xm.stop()'); }
+  fallBack(missing) { return this.run(`__xm.fallBack(${JSON.stringify(missing)})`); }
   readStatus() { return this.run('__xm.status()'); }
 
   // ChatGPT 的外观设成“跟随系统”时，它自己也会跟着变，字的颜色就对得上

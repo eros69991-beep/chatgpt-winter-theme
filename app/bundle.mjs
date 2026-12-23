@@ -7,7 +7,7 @@ export const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'
 const ASSETS = path.join(ROOT, 'assets');
 const SCRIPTS = [
   'src/config', 'src/layout', 'src/brain', 'src/fx', 'src/dragon', 'src/snowcap', 'src/loop', 'src/stage',
-  'app/page', 'app/watch', 'app/decor', 'app/adapter', 'app/entry',
+  'app/elements', 'app/page', 'app/watch', 'app/health', 'app/decor', 'app/adapter', 'app/entry',
 ];
 const read = file => fs.readFileSync(path.join(ROOT, file), 'utf8');
 
@@ -29,13 +29,24 @@ function colors(themeCss, selector) {
     .replace(/url\(\.\.\/assets\/([\w-]+)\.webp\)/g, '__IMG_$1__');
 }
 
+// 样式里的 :--名字，换成 elements.js 里真正的找法。每次重新读，调试时改了马上生效
+function fillElements(css) {
+  const module = { exports: {} };
+  new Function('module', read('app/elements.js'))(module);
+  const { SELECT } = module.exports;
+  return css.replace(/:--(\w+)/g, (_, name) => {
+    if (!SELECT[name]) throw new Error(`skin.css 用了 :--${name}，elements.js 里没有`);
+    return `:is(${SELECT[name]})`;
+  });
+}
+
 function style() {
   const theme = read('src/theme.css');
   return [
     `html[data-xm] {\n${colors(theme, '.xm')}\n}`,
     `html[data-xm='night'] {\n${colors(theme, ".xm[data-t='night']")}\n}`,
     read('src/stage.css'),
-    read('app/skin.css'),
+    fillElements(read('app/skin.css')),
   ].join('\n');
 }
 

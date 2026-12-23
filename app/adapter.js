@@ -1,10 +1,14 @@
 // 把房间和她接到真正的 ChatGPT 上。所有东西挂在 <body> 下自己的一层里。
-// 看状态在 page.js，判断发生了什么在 watch.js，小装饰在 decor.js，她去哪由 src/brain.js 决定
+// 看状态在 page.js，判断发生了什么在 watch.js，小装饰在 decor.js，缺没缺东西在 health.js，她去哪由 src/brain.js 决定
 const TICK_MS = 300;
 const HOVER_MS = 60;          // 鼠标移动时，最多隔这么久看一次底下是不是她
 const PAGE_GAP_MS = 250;      // 换页面的中间会空一下，这么久以内不算去了别的页
 const COMPOSER_HEIGHT = 118;  // 一开始还没找到输入框时，先当它有这么高
-const CSS_VARS = ['tx', 'dx', 'tw', 'cw', 'cx', 'top', 'room'];
+// 位置变量（--xm-名字）挂在哪些元素上。不能挂在 <html> 上：改一次，整页的样式都要重算，发第一句时会卡一下
+const VAR_HOLDERS = {
+  composer: { on: [SELECT.composer, SELECT.home, SELECT.composerFooter, SELECT.greeting], vars: ['cw', 'cx', 'top'] },
+  conversation: { on: [SELECT.conversation], vars: ['tw', 'dx'] },
+};
 
 class Winter {
   constructor(base, css, memory) {
@@ -24,6 +28,7 @@ class Winter {
     const go = place => { this.want = place; this.place(true); };
     this.brain = new Brain(CONFIG, { go, gesture() {} }, { memory });
     this.watch = new Watch(this.brain);
+    this.health = new HealthCheck();
     this.stage.onpoke = () => this.brain.poke(Date.now());
 
     this._listen();
@@ -46,7 +51,15 @@ class Winter {
     this.css.id = 'xm-css';
     this.css.textContent = css;
 
-    document.head.append(this.css);
+    this.varSheet = document.createElement('style');
+    this.varSheet.id = 'xm-vars';
+    this.varSheet.textContent = Object.values(VAR_HOLDERS).map(({ on }) => `html[data-xm] :is(${on.join()}) {}`).join('\n');
+
+    document.head.append(this.css, this.varSheet);
+    this.varStyles = {};   // 变量名 → 它写在哪条规则里
+    Object.values(VAR_HOLDERS).forEach(({ vars }, i) => {
+      for (const name of vars) this.varStyles[name] = this.varSheet.sheet.cssRules[i].style;
+    });
     document.body.prepend(this.root);
     document.body.append(this.snow);   // 雪花要盖在最上面，但点不到它
   }
@@ -88,7 +101,7 @@ class Winter {
   under(event) {
     const { target } = event;
     if (!event.isTrusted || !(target instanceof Element)) return null;
-    if (target.closest('#xm-root') || target.closest(SELECT.clickable)) return null;
+    if (target.closest('#xm-root') || target.closest(CLICKABLE)) return null;
     if (String(getSelection()).length) return null;   // 正在选字
     const onText = [...target.childNodes].some(n => n.nodeType === Node.TEXT_NODE && n.nodeValue.trim());
     if (onText) return null;
@@ -103,17 +116,19 @@ class Winter {
     this.watch.feed(this.state, now);
     this.brain.tick(now);
     this.place(burst);
+    this.health.check(this.state, now);
     updateDragon();
   }
 
   // 看一眼 ChatGPT，再把所有东西摆到对的位置
   look(burst) {
     const state = this._bridgeGap(readState());
+    const columnLeft = this._columnLeft();   // 先量完再改，免得页面来回重排
     if (state.top === null) state.top = this.state ? this.state.top : innerHeight - COMPOSER_HEIGHT;
     this.state = state;
     this._labelPage();
     this.place(burst);
-    this._alignColumn();
+    if (columnLeft !== null) this._setVar('dx', Math.round(this.layout.text.x - columnLeft) + 'px');
     markSendButtons();
     updateSnowCaps();
     this._followComposer();
@@ -171,24 +186,20 @@ class Winter {
     const l = this.layout = layout({ W: innerWidth, H: innerHeight, side, right, home: false });
     l.lean.y = top - l.lean.h + l.lean.w * .10;   // 胳膊正好搭在输入框上
     this.stage.place(l);
-    this._setVar('tx', l.text.x - side + 'px');
     this._setVar('tw', l.text.w + 'px');
     this._setVar('cw', l.composer.w + 'px');
     this._setVar('cx', l.composer.x + 'px');
     this._setVar('top', top + 'px');
-    this._setVar('room', `${l.room.w}px ${l.room.h}px`);
   }
 
-  // 聊天那一列往左挪多少
-  _alignColumn() {
+  // 聊天那一列原来从哪开始。没有聊天就是 null
+  _columnLeft() {
     const column = findVisible(SELECT.conversation)[0];
-    if (!column) return;
-    const parent = column.parentElement.getBoundingClientRect();
-    this._setVar('dx', Math.round(this.layout.text.x - parent.left) + 'px');
+    return column ? column.parentElement.getBoundingClientRect().left : null;
   }
 
   _setVar(name, value) {
-    const { style } = document.documentElement;
+    const style = this.varStyles[name];
     if (style.getPropertyValue('--xm-' + name) !== value) style.setProperty('--xm-' + name, value);
   }
 
@@ -213,6 +224,7 @@ class Winter {
     this.cleanups = [];
     this.snow.remove();
     this.css.remove();
+    this.varSheet.remove();
   }
 
   // 全部拆掉，恢复原样
@@ -223,6 +235,5 @@ class Winter {
     const html = document.documentElement;
     html.classList.remove('xm-over');
     for (const name of ['xm', 'xmPage', 'xmAt', 'xmSide']) delete html.dataset[name];
-    for (const name of CSS_VARS) html.style.removeProperty('--xm-' + name);
   }
 }

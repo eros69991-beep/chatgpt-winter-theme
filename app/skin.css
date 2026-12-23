@@ -1,4 +1,5 @@
-/* 贴在真正的 ChatGPT 上的皮肤。颜色变量由 app/bundle.mjs 从 src/theme.css 拿，两边不会不一样 */
+/* 贴在真正的 ChatGPT 上的皮肤。颜色变量由 app/bundle.mjs 从 src/theme.css 拿，两边不会不一样。
+   :--名字 是 ChatGPT 的界面元素，怎么找都写在 elements.js 里，打包时换进来 */
 #xm-root,
 #xm-bg,
 #xm-lean {
@@ -31,50 +32,48 @@ html.xm-over * {
   cursor: pointer !important;
 }
 /* 把它自己的底色拿掉，露出房间 */
-html[data-xm] :is([data-app-shell-page-surface], [data-app-shell-surface-backing], main[data-app-shell-main-surface]) {
+html[data-xm] :is(:--pageSurface, :--pageBacking, :--main) {
   background: transparent !important;
 }
-html[data-xm] [data-app-shell-surface-backing]::before,
-html[data-xm] [data-app-shell-surface-backing]::after {
+html[data-xm] :--pageBacking::before,
+html[data-xm] :--pageBacking::after {
   background: transparent !important;
   box-shadow: none !important;
 }
-html[data-xm] aside.app-shell-left-panel::before,
-html[data-xm] aside.app-shell-left-panel::after {
+html[data-xm] :--sidebar::before,
+html[data-xm] :--sidebar::after {
   background: none !important;
 }
-html[data-xm] [data-app-shell-fade] {
+html[data-xm] :--topFade {
   display: none !important;
 }
 /* 插件、资料库、设置这些页：房间只透一点，字看得清 */
-html[data-xm-page='other'] [data-app-shell-surface-backing]::before {
+html[data-xm-page='other'] :--pageBacking::before {
   content: '';
   background: linear-gradient(rgb(var(--veil)) 200px, rgba(var(--veil), 0.94) 420px) !important;
 }
-html[data-xm-page='other'] main[data-app-shell-main-surface] {
+html[data-xm-page='other'] :--main {
   --color-surface: rgb(var(--veil));
 }
 /* 侧边栏：结霜的玻璃 */
-html[data-xm] aside.app-shell-left-panel {
+html[data-xm] :--sidebar {
   background: var(--panel) var(--side) 0 -58px/265px max(893px, calc(100% + 58px)) repeat-x !important;
   border-right: 1px solid var(--line);
 }
-html[data-xm]
-  aside.app-shell-left-panel
-  :is([aria-current='page'], [aria-current='true'], [data-sidebar-active-conversation='true']) {
+html[data-xm] :--sidebar :is(:--sidebarCurrent, :--sidebarActiveChat) {
   background: linear-gradient(var(--wine), var(--wine2)) !important;
   color: #fff !important;
 }
-html[data-xm] aside.app-shell-left-panel :is([aria-current='page'], [aria-current='true']) * {
+html[data-xm] :--sidebar :--sidebarCurrent * {
   color: #fff !important;
 }
 /* 输入框：积雪 */
-html[data-xm] :is([data-codex-composer-root], [data-chatgpt-composer]) [data-composer-body] {
+html[data-xm] :--composer :--composerBody {
   background: none !important;
   border: 0 !important;
   box-shadow: none !important;
 }
-html[data-xm] :is([data-codex-composer-root], [data-chatgpt-composer]) [data-composer-surface-variant] {
+html[data-xm] :--composer :--composerBox {
   position: relative;
   border-radius: 22px !important;
   background: var(--box) !important;
@@ -83,21 +82,19 @@ html[data-xm] :is([data-codex-composer-root], [data-chatgpt-composer]) [data-com
   overflow: visible !important;
 }
 /* 下面那排“选择项目、文件、插件”：和输入框合成一整张卡，一样宽，中间一条细线 */
-html[data-xm]
-  :is([data-codex-composer-root], [data-chatgpt-composer]):has([data-composer-utility-rail])
-  [data-composer-surface-variant] {
+html[data-xm] :--composer:has(:--composerTools) :--composerBox {
   border-radius: 22px 22px 0 0 !important;
   box-shadow: none !important;
 }
-html[data-xm] :is([data-codex-composer-root], [data-chatgpt-composer]):has([data-composer-utility-rail]) {
+html[data-xm] :--composer:has(:--composerTools) {
   border-radius: 22px;
   box-shadow: 0 10px 30px var(--shadow);
 }
-html[data-xm] :is([data-codex-composer-root], [data-chatgpt-composer]) .placeholder::before {
+html[data-xm] :--composer :--placeholder::before {
   color: var(--dim) !important;
   opacity: 1 !important;
 }
-html[data-xm] :is([data-codex-composer-root], [data-chatgpt-composer]) [data-composer-rail] {
+html[data-xm] :--composer :--composerRail {
   margin-inline: 0 !important;
   width: 100% !important;
   max-width: none !important;
@@ -105,7 +102,7 @@ html[data-xm] :is([data-codex-composer-root], [data-chatgpt-composer]) [data-com
   box-shadow: none !important;
   background: none !important;
 }
-html[data-xm] :is([data-codex-composer-root], [data-chatgpt-composer]) [data-composer-utility-rail] {
+html[data-xm] :--composer :--composerTools {
   background: var(--box) !important;
   border: 1px solid var(--line) !important;
   border-top: 0 !important;
@@ -125,36 +122,36 @@ html[data-xm] :is([data-codex-composer-root], [data-chatgpt-composer]) [data-com
   z-index: 2;
 }
 /* 输入框背后那块白 */
-html[data-xm] div:has(> [data-thread-composer-backdrop='true'])::before,
-html[data-xm] div:has(> [data-thread-composer-backdrop='true'])::after,
-html[data-xm] div:has(> [data-thread-scroll-footer='true'])::before,
-html[data-xm] div:has(> [data-thread-scroll-footer='true'])::after,
-html[data-xm] main div:has(> * > [data-thread-scroll-footer='true'])::before,
-html[data-xm] main div:has(> * > [data-thread-scroll-footer='true'])::after,
-html[data-xm] [data-thread-scroll-footer='true']::before,
-html[data-xm] [data-thread-scroll-footer='true']::after,
-html[data-xm] [data-thread-composer-backdrop='true']::before,
-html[data-xm] [data-thread-composer-backdrop='true']::after {
+html[data-xm] div:has(> :--composerBackdrop)::before,
+html[data-xm] div:has(> :--composerBackdrop)::after,
+html[data-xm] div:has(> :--composerFooter)::before,
+html[data-xm] div:has(> :--composerFooter)::after,
+html[data-xm] main div:has(> * > :--composerFooter)::before,
+html[data-xm] main div:has(> * > :--composerFooter)::after,
+html[data-xm] :--composerFooter::before,
+html[data-xm] :--composerFooter::after,
+html[data-xm] :--composerBackdrop::before,
+html[data-xm] :--composerBackdrop::after {
   background: none !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
 }
-html[data-xm] :is([data-thread-scroll-footer='true'], [data-thread-composer-backdrop='true']) {
+html[data-xm] :is(:--composerFooter, :--composerBackdrop) {
   background: none !important;
 }
-html[data-xm] [data-thread-composer-backdrop='true'] {
+html[data-xm] :--composerBackdrop {
   padding-inline: 0 !important;
 }
-html[data-xm] [data-composer-voice-start],
+html[data-xm] :--voiceButton,
 html[data-xm] [data-xm-send] {
   background: var(--wine) !important;
   color: #fff !important;
 }
-html[data-xm] :is([data-thread-scroll-footer='true'], [data-composer-placement='home']) {
+html[data-xm] :is(:--composerFooter, :--home) {
   --thread-content-max-width: var(--xm-cw) !important;
 }
 /* 新聊天页：输入框放到最下面，不挡她 */
-html[data-xm] :is([data-codex-composer-root], [data-chatgpt-composer])[data-composer-placement='home'] {
+html[data-xm] :--composer:--home {
   position: fixed;
   bottom: 16px;
   transition: none !important;
@@ -166,7 +163,7 @@ html[data-xm] :is([data-codex-composer-root], [data-chatgpt-composer])[data-comp
   z-index: 5;
 }
 /* “我们要做什么？”：放在输入框左上方。那里是床，不碰她，也不碰礼物 */
-html[data-xm] [class*='GreetingRegion'] {
+html[data-xm] :--greeting {
   position: fixed !important;
   transform: none !important;
   transition: none !important;
@@ -177,13 +174,13 @@ html[data-xm] [class*='GreetingRegion'] {
   z-index: 4;
   pointer-events: none;
 }
-html[data-xm] [class*='GreetingRegion'] :is(div, h1) {
+html[data-xm] :--greeting :is(div, h1) {
   margin: 0 !important;
   padding: 0 !important;
   text-align: left !important;
   justify-content: flex-start !important;
 }
-html[data-xm] [class*='GreetingRegion'] .heading-xl > .inline-block {
+html[data-xm] :--greeting :--greetingBox {
   background: var(--panel2);
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -192,75 +189,73 @@ html[data-xm] [class*='GreetingRegion'] .heading-xl > .inline-block {
   max-width: none !important;
   width: max-content !important;
 }
-html[data-xm] [class*='GreetingRegion'] {
+html[data-xm] :--greeting {
   width: min(var(--xm-cw), 640px);
 }
-html[data-xm] [class*='GreetingRegion'] h1 {
+html[data-xm] :--greeting h1 {
   white-space: nowrap !important;
 }
-html[data-xm] [class*='GreetingRegion'] h1 {
+html[data-xm] :--greeting h1 {
   font-size: 22px !important;
   line-height: 1.4 !important;
   font-weight: 650 !important;
   color: var(--ink) !important;
 }
 /* 顶栏：图标垫个底，不然融进房间里 */
-html[data-xm] :is([data-app-shell-header-slot='end'], [data-app-shell-main-titlebar]) button {
+html[data-xm] :is(:--headerEnd, :--chatTitle) button {
   background: var(--panel2) !important;
   border-radius: 999px !important;
   box-shadow: 0 0 0 1px var(--line) !important;
   color: var(--ink) !important;
 }
-html[data-xm-side='shut'] [data-app-shell-header-slot='start'] button {
+html[data-xm-side='shut'] :--headerStart button {
   background: var(--panel2) !important;
   border-radius: 999px !important;
   box-shadow: 0 0 0 1px var(--line) !important;
 }
-html[data-xm] [data-app-shell-header-slot='end'] [data-control-group] {
+html[data-xm] :--headerEnd :--controlGroup {
   background: none !important;
   box-shadow: none !important;
 }
-html[data-xm] [data-app-shell-header-slot='end'] [data-viewer-density] button {
+html[data-xm] :--headerEnd :--viewerDensity button {
   color: var(--wine) !important;
 }
-html[data-xm='night'] [data-app-shell-header-slot='end'] [data-viewer-density] button {
+html[data-xm='night'] :--headerEnd :--viewerDensity button {
   color: #ff9aa5 !important;
 }
-html[data-xm] [data-app-shell-titlebar] [role='group'] > span:nth-of-type(1) {
+html[data-xm] :--modeSwitch > span:nth-of-type(1) {
   background: var(--panel2) !important;
   box-shadow: 0 0 0 1px var(--line);
 }
-html[data-xm] [data-app-shell-titlebar] [role='group'] > span:nth-of-type(2)::before,
-html[data-xm] [data-app-shell-titlebar] [role='group'] > span:nth-of-type(2) {
+html[data-xm] :--modeSwitch > span:nth-of-type(2)::before,
+html[data-xm] :--modeSwitch > span:nth-of-type(2) {
   background: linear-gradient(var(--wine), var(--wine2)) !important;
 }
-html[data-xm] [data-app-shell-titlebar] [role='group'] > button {
+html[data-xm] :--modeSwitch > button {
   color: var(--ink) !important;
 }
 html[data-xm]
-  [data-app-shell-titlebar]
-  [role='group']
+  :--modeSwitch
   > button:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [aria-current])
   *,
 html[data-xm]
-  [data-app-shell-titlebar]
-  [role='group']
+  :--modeSwitch
   > button:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [aria-current]) {
   color: #fff !important;
 }
 /* 侧边栏：标题后面的霜化开一块；灰字加深 */
-html[data-xm] aside [data-sidebar-navigation-root] nav > [data-sidebar-primary-navigation] {
+html[data-xm] aside :--sidebarNav :--sidebarTop {
   background: linear-gradient(transparent, var(--melt) 22%, var(--melt) 66%, transparent);
 }
-html[data-xm] [data-app-shell-header-slot='start'] button,
-html[data-xm] aside nav > [data-sidebar-primary-navigation] button:not([aria-current]) {
+html[data-xm] :--headerStart button,
+html[data-xm] aside :--sidebarTop button:not([aria-current]) {
   color: var(--ink) !important;
 }
-html[data-xm] aside :is(h2, h2 *, h2 ~ * button, [data-sidebar-list-empty]) {
+html[data-xm] aside :is(h2, h2 *, h2 ~ * button, :--sidebarEmpty) {
   color: var(--dim) !important;
   opacity: 1 !important;
 }
-html[data-xm] aside section.rounded-2xl {
+html[data-xm] :--starterCard {
   background: var(--panel2) !important;
 }
 .xm-drag {
@@ -275,12 +270,8 @@ html[data-xm] aside section.rounded-2xl {
   margin: 0;
   overflow: visible;
 }
-/* 聊天：靠左一列，一句一个气泡。后一个是发第一句时临时的列，和 page.js 里的 conversation 要一样 */
-html[data-xm]
-  :is(
-    [data-thread-find-target='conversation'],
-    [data-thread-user-message-navigation-content='true'] > :has(> [data-turn-transcript])
-  ) {
+/* 聊天：靠左一列，一句一个气泡。发第一句时临时的列也算 */
+html[data-xm] :--conversation {
   --thread-content-max-width: var(--xm-tw) !important;
   width: var(--xm-tw) !important;
   max-width: none !important;
@@ -288,30 +279,24 @@ html[data-xm]
   margin-right: 0 !important;
   align-self: flex-start !important;
 }
-html[data-xm] [data-virtualized-turn],
-html[data-xm] [data-chatgpt-conversation-turn],
-html[data-xm] [data-turn-key] {
+html[data-xm] :--turnRow,
+html[data-xm] :--turn {
   width: 100% !important;
   max-width: none !important;
   margin-inline: 0 !important;
   padding-inline: 0 !important;
 }
-html[data-xm]
-  :is(
-    [data-turn-key]
-      [data-content-search-unit-key]:not([data-local-conversation-user-anchor], :has([data-user-message-bubble])),
-    [data-chatgpt-assistant-response]:not([hidden])
-  ) {
+html[data-xm] :is(:--workTurn :--messagePart:not(:--userAnchor, :has(:--userBubble)), :--chatReply:not([hidden])) {
   background: var(--panel2);
   border: 1px solid var(--line);
   border-radius: 4px 16px 16px 16px;
   padding: 9px 14px 5px;
 }
-html[data-xm] [data-content-search-unit-key] {
+html[data-xm] :--messagePart {
   color: var(--ink);
 }
 /* “用时几秒”、正在干活的步骤：也垫底 */
-html[data-xm] [data-turn-disclosure-button] {
+html[data-xm] :--timeSpent {
   background: var(--panel2) !important;
   border-radius: 999px !important;
   padding: 2px 10px !important;
@@ -320,26 +305,23 @@ html[data-xm] [data-turn-disclosure-button] {
   color: var(--dim) !important;
   box-shadow: 0 0 0 1px var(--line);
 }
-html[data-xm] .turn-action-controls {
+html[data-xm] :--turnActions {
   margin-left: 4px;
 }
-html[data-xm] .turn-action-controls > div {
+html[data-xm] :--turnActions > div {
   background: var(--panel2);
   border-radius: 999px;
   box-shadow: 0 0 0 1px var(--line);
 }
-html[data-xm] .turn-action-controls button,
-html[data-xm] .turn-action-controls button * {
+html[data-xm] :--turnActions button,
+html[data-xm] :--turnActions button * {
   color: var(--ink) !important;
 }
-html[data-xm] [data-content-search-unit-key] .turn-action-controls > div {
+html[data-xm] :--messagePart :--turnActions > div {
   background: none;
   box-shadow: none;
 }
-html[data-xm]
-  [data-turn-activity-window]
-  [data-transcript-key]:not(:has([data-content-search-unit-key])):not(:empty)
-  > * {
+html[data-xm] :--activity :--activityStep:not(:has(:--messagePart)):not(:empty) > * {
   background: var(--panel2);
   border-radius: 12px;
   padding: 6px 12px;
@@ -347,25 +329,25 @@ html[data-xm]
   max-width: 100%;
   color: var(--ink);
 }
-html[data-xm] [data-user-message-bubble] {
+html[data-xm] :--userBubble {
   background: linear-gradient(var(--wine), var(--wine2)) !important;
   color: #fff !important;
   border-radius: 16px 16px 4px 16px !important;
 }
-html[data-xm] [data-user-message-bubble] * {
+html[data-xm] :--userBubble * {
   color: #fff !important;
 }
-html[data-xm] [data-user-message-bubble] :is(code, [class*='nline-code'], [class*='nlineCode']) {
+html[data-xm] :--userBubble :--inlineCode {
   background: rgba(255, 255, 255, 0.2) !important;
   border-color: transparent !important;
 }
-html[data-xm] [data-user-message-bubble] ~ * :is(button, span) {
+html[data-xm] :--userBubble ~ * :is(button, span) {
   color: var(--ink) !important;
 }
-html[data-xm] [data-user-message-bubble] ~ * button {
+html[data-xm] :--userBubble ~ * button {
   background: var(--panel2);
 }
-html[data-xm] :is([data-codex-approval-surface], [data-codex-composer-request-navigation]) {
+html[data-xm] :--ask {
   background: var(--panel2) !important;
   border: 1px solid var(--gold) !important;
   border-radius: 14px;

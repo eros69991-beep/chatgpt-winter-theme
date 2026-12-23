@@ -11,6 +11,7 @@ globalThis.__xm = {
 
   start(css, memory) {
     this.stop();
+    removeFallbackNote();
     const withImages = css.replace(/__IMG_([\w-]+)__/g, (_, name) => `url(${winterImages.get(name)})`);
     this.w = new Winter(name => winterImages.get(name) || '', withImages, memory || {});
     return true;
@@ -23,6 +24,7 @@ globalThis.__xm = {
     }
     document.getElementById('xm-root')?.remove();
     document.getElementById('xm-css')?.remove();
+    document.getElementById('xm-vars')?.remove();
   },
 
   ok() {
@@ -39,6 +41,13 @@ globalThis.__xm = {
       tier: w.layout.tier,
       theme: w.root.dataset.t,
       mem: w.memory(),
+      missing: w.health.missing,
     };
+  },
+
+  // 缺了必须的元素：拆掉主题，留一条提示
+  fallBack(missing) {
+    this.stop();
+    showFallbackNote(missing);
   },
 };

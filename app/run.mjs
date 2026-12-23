@@ -50,6 +50,7 @@ const chat = launch(args[0], extraArgs);
 const win = new MainWindow(chat, isMainWindow, () => say('窗口关了，等它再打开'));
 let failures = 0;
 let retryAt = 0;
+let outdated = false;   // ChatGPT 的界面变了，主题认不出来。这次打开就不再贴了
 
 async function reconnect() {
   try {
@@ -65,6 +66,8 @@ async function reconnect() {
 
 // 主题不在就贴上，在就看看她现在怎么样
 async function keepTheme() {
+  if (outdated && !dev?.filesChanged()) return;
+  outdated = false;
   await win.followClock();
   let pasted = await win.hasTheme();
   if (dev?.filesChanged()) {
@@ -79,6 +82,11 @@ async function keepTheme() {
   }
   const status = await win.readStatus();
   saveMemory(status.mem);
+  if (status.missing.length) {
+    outdated = true;
+    await win.fallBack(status.missing);
+    say('ChatGPT 的界面变了，退回原版。没找到：' + status.missing.join('、') + '。去 app/elements.js 里改');
+  }
   await dev?.report(win, status);
 }
 

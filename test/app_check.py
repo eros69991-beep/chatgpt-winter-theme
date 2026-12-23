@@ -71,6 +71,7 @@ with sync_playwright() as p:
                 for k,what in enumerate(('欢迎语','输入框','房间','消息','她','积雪')):
                     v=[f[k] for f in fr if f[k] not in('',0)];ck(len(set(map(str,v)))<=1,f'{kind} {W} {name}：{what}跳了 {list(dict.fromkeys(map(str,v)))[:4]}')
     g.set_viewport_size({'width':1408,'height':798});mock({'busy':False})
+    ck(g.evaluate("()=>document.documentElement.style.length")==0,'位置变量又挂回 <html> 上了，换页面时整页样式会重算，要卡一下')
     # —— 资料库、插件这些页：从顶上到页头到下面是一个颜色，没有接缝 ——
     for th in('light','dark'):
         for side in(True,False):
@@ -102,6 +103,22 @@ with sync_playwright() as p:
                 x0,y0,x1,y1=[int(v) for v in o['b']];z=lum(im[y0:y1,x0:x1]);c=lum(o['c']);v=(np.maximum(z,c)+.05)/(np.minimum(z,c)+.05);k=float(np.percentile(v,2));ck(k>=4.5,f"{kind} {th} “{o['n']}”看不清，对比度 {k:.1f}")
         bad[n0:]=[f'[{kind}] {m}' for m in bad[n0:]]
     ck(g.evaluate("()=>[...document.querySelectorAll('[data-content-search-unit-key]')].filter(e=>e.querySelector('[data-user-message-bubble]')).every(e=>/, 0\\)$/.test(getComputedStyle(e).backgroundColor))"),'你发的那句外面多了一层白底')
+    # —— ChatGPT 更新后标志换了：每个必须的元素，少了都要认出来；没少就不许误报 ——
+    NEED=json.loads(subprocess.check_output(['node','-e',"const{ELEMENTS}=require('./app/elements.js');console.log(JSON.stringify(Object.values(ELEMENTS).filter(e=>e.need).map(e=>[e.label,e.find])))"],cwd=ROOT))
+    fresh=lambda:(start(NOMEM),g.evaluate("()=>{__xm.w.health.waitMs=600}"));miss=lambda:g.evaluate("()=>__xm.status().missing")
+    fresh()
+    for kind in('work','chat'):
+        for page in('home','chat','other'):
+            mock({'kind':kind,'page':page,'busy':False,'ask':False,'turns':2,'id':'a'});w(1300);ck(miss()==[],f'{kind} {page}：没缺东西却报了 {miss()}')
+    for label,find in NEED:
+        c=b.new_page(viewport={'width':1408,'height':798});c.goto((ROOT/'test/mock.html').as_uri());c.evaluate("f=>{mock.lose(f);mock.set({page:'chat',turns:2,id:'a'})}",find)
+        c.evaluate(B['code']);c.evaluate(f"()=>{{__xm.start({json.dumps(B['css'])},{NOMEM});__xm.w.health.waitMs=600}}");c.wait_for_timeout(1500);r=c.evaluate("()=>__xm.status().missing");ck(r==[label],f'换掉“{label}”以后，报的是 {r}')
+        c.evaluate("m=>__xm.fallBack(m)",r);ck(c.evaluate("()=>!document.querySelector('#xm-root,#xm-css,.xm-cap,.xm-drag')&&!document.documentElement.dataset.xm"),f'缺“{label}”：没退回原版');ck(label in c.evaluate("()=>document.getElementById('xm-note')?.textContent||''"),f'缺“{label}”：没提示')
+        if label==NEED[0][0]:
+            if shot:c.screenshot(path=f'{shot}-note.png')
+            c.click('#xm-note button');ck(c.evaluate("()=>!document.getElementById('xm-note')"),'提示关不掉')
+        c.close()
+    fresh();mock({'kind':'work','page':'chat','turns':2});w(900);g.evaluate("()=>document.querySelectorAll('[data-composer-body]').forEach(e=>e.removeAttribute('data-composer-body'))");w(1300);ck(miss()==[],'见过的元素后来没了，不该算 ChatGPT 更新');mock({})
     # —— 换新的时，旧的要停干净，不能两份一起跑 ——
     g.evaluate("()=>{const o=__xm.w;window.leak=0;o.tick=()=>{window.leak++}}");g.evaluate(B['code']);start(NOMEM);w(1000);ck(g.evaluate("()=>window.leak")==0,'换新以后旧的还在跑');ck(g.evaluate("()=>document.querySelectorAll('#xm-root').length+document.querySelectorAll('#xm-fx').length+document.querySelectorAll('#xm-css').length")==3,'换新以后有两份')
     g.evaluate("()=>{const o=__xm.w;document.getElementById('xm-root').remove();window.leak=0;setTimeout(()=>{o.tick=()=>{window.leak++}},700)}");w(1500);ck(g.evaluate("()=>window.leak")==0,'自己的层没了还在跑');start(NOMEM);w(600)

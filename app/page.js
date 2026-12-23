@@ -1,31 +1,5 @@
 // 看 ChatGPT 现在是什么状态。只看标志和位置，不读聊天内容，也不改它的元素。
-// 它有两套页面：“工作”和“聊天”，输入框和消息的标志不一样，两套都要认
-const SELECT = {
-  composer: ':is([data-codex-composer-root],[data-chatgpt-composer])',
-  composerBox: '[data-composer-surface-variant]',
-  home: '[data-composer-placement=home]',
-  turn: '[data-turn-key],[data-chatgpt-conversation-turn]',
-  // 后一个是临时的列：发第一句时，消息先放在那里，约 0.6 秒后才换成正式的
-  conversation: [
-    '[data-thread-find-target=conversation]',
-    '[data-thread-user-message-navigation-content=true]>:has(>[data-turn-transcript])',
-  ].join(),
-  pane: '[data-app-shell-main-pane]',
-  main: 'main[data-app-shell-main-surface]',
-  ask: '[data-codex-approval-surface],[data-codex-composer-request-navigation]',
-  // 藏起来的页面里的东西，不算
-  hidden: '[data-app-shell-active-page="false"] *,[inert] *,[hidden] *',
-  // 点在这些上面，是在用 ChatGPT，不是在点她
-  clickable: [
-    'button,a,input,textarea,select,summary,label,video,iframe,webview,[contenteditable=true]',
-    '[role=button],[role=menu],[role=dialog],[role=listbox],[role=tab]',
-    '[data-codex-composer-root],[data-chatgpt-composer],[data-app-shell-titlebar],aside',
-    '[data-content-search-unit-key],[data-user-message-bubble]',
-  ].join(),
-};
-// 回复时发送键变成“停止”。各种语言的写法
-const STOP_LABELS = new Set(['停止', 'Stop', '中止', 'Stopp', 'Arrêter', 'Detener', '중지', 'Parar', 'Остановить']);
-const SEND_LABELS = new Set(['发送', '傳送', 'Send', '送信', 'Senden', 'Envoyer', 'Enviar', '보내기', 'Отправить']);
+// 每个元素怎么找，都在 elements.js 里
 
 function isVisible(element) {
   const box = element.getBoundingClientRect();
@@ -33,7 +7,7 @@ function isVisible(element) {
 }
 
 function findVisible(selector) {
-  return [...document.querySelectorAll(selector)].filter(e => !e.matches(SELECT.hidden) && isVisible(e));
+  return [...document.querySelectorAll(selector)].filter(e => !e.matches(HIDDEN_PARTS) && isVisible(e));
 }
 
 function composerBox() {
@@ -48,7 +22,7 @@ function composerTop() {
 
 // 消息的编号。只在内存里比，用来判断有没有换聊天，不外传
 function turnId(turn) {
-  return turn.getAttribute('data-turn-key') || turn.getAttribute('data-chatgpt-conversation-turn-id') || '';
+  return TURN_ID_ATTRIBUTES.map(name => turn.getAttribute(name)).find(Boolean) || '';
 }
 
 function hasStopButton(composer) {
