@@ -55,6 +55,13 @@ with sync_playwright() as p:
             for x0,y0,x1,y1 in g.evaluate("q=>[...document.querySelectorAll(q)].map(e=>{const b=e.getBoundingClientRect();return[b.x,b.y,b.right,b.bottom].map(Math.round)})",OWN):m[max(0,y0-30):y1+45,max(0,x0-32):x1+32]=0   # 自己的底和它的影子
             d=np.abs(a-c).max(2);k=float((d[m]>18).mean());ck(m.sum()>2e5,'能比的地方太少');ck(k<.02,f'{th} {kind}-{page}：房间被盖住了 {k:.0%}')
             q=g.evaluate(BOX,'[data-composer-surface-variant]');r=g.evaluate(BOX,'[data-composer-utility-rail]') or q;X=int(q[0]);Y=int(r[3]);corner=a[Y-4:Y-1,X+1:X+4].mean((0,1));inside=a[Y-22:Y-18,X+8:X+12].mean((0,1));ck(np.abs(corner-inside).max()>6,f'{th} {kind}-{page}：输入框左下角是方的')
+    # —— 资料库、插件这些页：从顶上到页头到下面是一个颜色，没有接缝 ——
+    for th in('light','dark'):
+        for side in(True,False):
+            g.evaluate("([t,a])=>{mock.theme(t);mock.side(a)}",[th,side]);mock({'kind':'work','page':'other'});w(1300);a=px()[:,700:1350];rows=[a[y0:y1].reshape(-1,3) for y0,y1 in((2,44),(50,148),(156,190))]
+            ck(all(r.std(0).max()<2 for r in rows),f'{th} 侧栏{side}：资料库顶上露出房间了');ck(max(np.abs(rows[0].mean(0)-r.mean(0)).max() for r in rows)<2,f'{th} 侧栏{side}：资料库页头有色差')
+            ck(np.abs(a[600:780].mean((0,1))-rows[1].mean(0)).max()<14,f'{th}：下面和页头差太多')
+    g.evaluate("()=>{mock.theme('light');mock.side(true)}")
     for kind in('work','chat'):
         n0=len(bad)
         # —— 状态：真的点、真的变 ——

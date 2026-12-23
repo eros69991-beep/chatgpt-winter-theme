@@ -8,7 +8,8 @@ html[data-xm] [data-app-shell-surface-backing]::before,html[data-xm] [data-app-s
 html[data-xm] aside.app-shell-left-panel::before,html[data-xm] aside.app-shell-left-panel::after{background:none!important}
 html[data-xm] [data-app-shell-fade]{display:none!important}
 /* 插件、资料库、设置这些页：房间只透一点，字看得清 */
-html[data-xm-page=other] main[data-app-shell-main-surface]{background:rgba(var(--veil),.94)!important}
+html[data-xm-page=other] [data-app-shell-surface-backing]::before{content:'';background:linear-gradient(rgb(var(--veil)) 200px,rgba(var(--veil),.94) 420px)!important}
+html[data-xm-page=other] main[data-app-shell-main-surface]{--color-surface:rgb(var(--veil))}
 /* 侧边栏：结霜的玻璃 */
 html[data-xm] aside.app-shell-left-panel{background:var(--panel) var(--side) 0 -58px/265px max(893px,calc(100% + 58px)) repeat-x!important;border-right:1px solid var(--line)}
 html[data-xm] aside.app-shell-left-panel :is([aria-current=page],[aria-current=true],[data-sidebar-active-conversation=true]){background:linear-gradient(var(--wine),var(--wine2))!important;color:#fff!important}
