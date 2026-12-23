@@ -78,6 +78,9 @@ with sync_playwright() as p:
             for o in R:
                 x0,y0,x1,y1=[int(v) for v in o['b']];z=lum(im[y0:y1,x0:x1]);c=lum(o['c']);v=(np.maximum(z,c)+.05)/(np.minimum(z,c)+.05);k=float(np.percentile(v,2));ck(k>=4.5,f"{kind} {th} “{o['n']}”看不清，对比度 {k:.1f}")
         bad[n0:]=[f'[{kind}] {m}' for m in bad[n0:]]
+    # —— 换新的时，旧的要停干净，不能两份一起跑 ——
+    g.evaluate("()=>{const o=__xm.w;window.leak=0;o.tick=()=>{window.leak++}}");g.evaluate(B['code']);start(NOMEM);w(1000);ck(g.evaluate("()=>window.leak")==0,'换新以后旧的还在跑');ck(g.evaluate("()=>document.querySelectorAll('#xm-root').length+document.querySelectorAll('#xm-fx').length+document.querySelectorAll('#xm-css').length")==3,'换新以后有两份')
+    g.evaluate("()=>{const o=__xm.w;document.getElementById('xm-root').remove();window.leak=0;setTimeout(()=>{o.tick=()=>{window.leak++}},700)}");w(1500);ck(g.evaluate("()=>window.leak")==0,'自己的层没了还在跑');start(NOMEM);w(600)
     # —— 拆掉以后和没装一样 ——
     g.evaluate("()=>{mock.theme('light');__xm.stop()}");mock({'kind':'work','page':'home','busy':False,'ask':False,'turns':3,'id':'a'});w(500);g.mouse.move(5,790);g.add_style_tag(content='x{}')
     a,c=[np.array(Image.open(io.BytesIO(q)).convert('RGB')).astype(int) for q in(before,g.screenshot())];ck(np.abs(a-c).max()<=2,'拆掉以后画面和原来不一样');ck(g.evaluate("()=>!document.querySelector('[id^=xm],[class*=xm-],.xm-drag,[data-xm-send],.st-who')&&!document.documentElement.dataset.xm&&!document.documentElement.style.length"),'拆掉以后有残留')

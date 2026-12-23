@@ -54,6 +54,7 @@ class Winter {
     return document.elementsFromPoint(e.clientX, e.clientY).find(x => x.classList && x.classList.contains('st-hit')) || null;
   }
   tick(burst = true) {
+    if (!this.root.isConnected) return void this.quit();   // 自己的层没了，就别再跑
     const s = this.s = readState(), now = Date.now(), H = document.documentElement;
     this.root.dataset.t = H.dataset.theme === 'dark' || (!H.dataset.theme && matchMedia('(prefers-color-scheme:dark)').matches) ? 'night' : 'day'; H.dataset.xm = this.root.dataset.t; H.dataset.xmPage = s.page; H.dataset.xmSide = s.side > 60 ? 'open' : 'shut';
     this.watch.feed(s, now); this.brain.tick(now); this.place(burst); this.parts(); this.column(); this.dragon();
@@ -84,7 +85,8 @@ class Winter {
     if (!e) { e = document.createElement('div'); e.className = 'xm-drag'; e.setAttribute('aria-hidden', 'true'); sec.append(e); } if (e.dataset.k !== k) { e.dataset.k = k; e.innerHTML = dragonBar(+k, 216); }
   }
   memory() { return this.brain.memory(); }
+  quit() { clearInterval(this.timer); this.stage.loops.stop(); this.off.forEach(f => f()); this.off = []; this.fx.remove(); this.css.remove(); }
   // 全部拆掉，恢复原样
-  destroy() { clearInterval(this.timer); this.stage.loops.stop(); this.off.forEach(f => f()); this.root.remove(); this.fx.remove(); this.css.remove(); document.querySelectorAll('.xm-cap,.xm-drag').forEach(e => e.remove()); document.querySelectorAll('[data-xm-send]').forEach(e => e.removeAttribute('data-xm-send')); const H = document.documentElement; H.classList.remove('xm-over'); delete H.dataset.xm; delete H.dataset.xmPage; delete H.dataset.xmAt; delete H.dataset.xmSide; for (const n of ['tx', 'dx', 'tw', 'cw', 'cx', 'top', 'room']) H.style.removeProperty('--xm-' + n); }
+  destroy() { this.quit(); this.root.remove(); document.querySelectorAll('.xm-cap,.xm-drag').forEach(e => e.remove()); document.querySelectorAll('[data-xm-send]').forEach(e => e.removeAttribute('data-xm-send')); const H = document.documentElement; H.classList.remove('xm-over'); delete H.dataset.xm; delete H.dataset.xmPage; delete H.dataset.xmAt; delete H.dataset.xmSide; for (const n of ['tx', 'dx', 'tw', 'cw', 'cx', 'top', 'room']) H.style.removeProperty('--xm-' + n); }
 }
 if (typeof module !== 'undefined') module.exports = { Watch, STOP };
