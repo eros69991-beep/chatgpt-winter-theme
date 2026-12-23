@@ -91,6 +91,9 @@ with sync_playwright() as p:
         mock({'busy':True});w(500);ck(st()['busy'],'没认出正在回复');ck(st()['at']=='window','刚开始回复就跑了');fast(21000);w(1200);ck(st()['at']=='desk',f"忙了 20 秒没去电脑前 {st()['at']}")
         mock({'ask':True,'busy':False});w(1300);ck(st()['waiting'] and st()['at']=='table','等确认时没过来');g.evaluate("()=>{hits.length=0}");g.click('#ok');ck(g.evaluate("()=>hits.join()")=='ok','确认按钮点不到')
         mock({'ask':False,'busy':True});w(1300);ck(st()['at']=='desk','确认后没回去干活');fast(11*60000);w(400);mock({'busy':False,'turns':3});w(1300);ck(st()['at']=='table','活干完没过来');fast(31000);w(1300);ck(st()['at']=='window','待了 30 秒没回去')
+        for how,why in(('stopped','你停掉的'),('failed','出错的')):   # 不算干完
+            fast(11*60000);mock({'busy':True,'ended':'done'});w(700);fast(21000);w(1300);ck(st()['at']=='desk',f'{why}：之前没去电脑前');mock({'busy':False,'ended':how});w(1500);ck(st()['at']!='table',f'{why}，她也跑过来了')
+        fast(11*60000);mock({'busy':True,'ended':'done'});w(700);fast(21000);w(1300);g.click('#send');mock({'busy':False});w(1500);ck(st()['at']!='table','点了停止键，她还是跑过来了');fast(6000);w(400)
         fast(11*60000);mock({'busy':True});w(400);fast(21000);w(1200);mock({'busy':False,'id':'b','turns':2});w(1300);ck(st()['at']!='table','切到别的聊天，被当成活干完了')
         mock({'page':'other'});w(900);ck(st()['at'] is None and g.evaluate(SHE) is None,'插件页她还在');mock({'page':'chat'});w(900);ck(g.evaluate(SHE) is not None,'从插件页回来她没了')
         # —— 她的元素被重画掉，会补上；字看得清 ——

@@ -780,13 +780,14 @@ class Brain {
   // 等确认时你没点按钮，而是直接停掉或发了新消息：别卡在近处
   _release(now) { if (this.waiting && this.visitUntil === Infinity) { this.visitUntil = now; this.lastVisit = now; } }
   replyStart(now) { this._release(now); this.runStart = now; this.waiting = false; this.quietSince = null; }
-  replyEnd(now) {
+  // how：done 写完了，stopped 被你停了，failed 出错了。只有写完才过来
+  replyEnd(now, how = 'done') {
     if (this.runStart === null && !this.waiting) return;
     this._release(now);
     const long = this.wasWorking || (this.runStart !== null && now - this.runStart >= this.c.longWorkMs);
     this.runStart = null; this.waiting = false; this.wasWorking = false;
     if (this.place === 'desk') this.quietSince = now;
-    if (!long) return;
+    if (!long || how !== 'done') return;
     if (this.awaySince !== null) {
       this.missedDone = true;
       return;

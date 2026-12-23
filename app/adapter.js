@@ -71,6 +71,7 @@ class Winter {
     };
     // 她垫在 ChatGPT 下面，所以不会挡任何按钮。点到空白处、底下又正好是她，才算点她
     on(document, 'click', event => {
+      this._noticeStop(event);
       const her = event.button === 0 && this.under(event);
       if (her) her.click();
     }, true);
@@ -95,6 +96,13 @@ class Winter {
     this.composerObserver = new ResizeObserver(() => {
       if (this.composer && this.composer.isConnected && composerTop() !== this.state.top) this.look(false);
     });
+  }
+
+  // 你点了停止键，记下来：等它停了，不当成干完
+  _noticeStop({ target }) {
+    const button = target instanceof Element && target.closest('button[aria-label]');
+    if (!button || !button.closest(SELECT.composer)) return;
+    if (STOP_LABELS.has(button.getAttribute('aria-label'))) this.watch.stopClicked(Date.now());
   }
 
   // 鼠标底下是不是她。是就返回她身上能点的那块

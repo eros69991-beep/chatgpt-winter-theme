@@ -63,6 +63,8 @@ const ELEMENTS = {
   messagePart: { label: '一段消息', find: '[data-content-search-unit-key]' },
   userAnchor: { label: '你的消息外层', find: '[data-local-conversation-user-anchor]' },
   userBubble: { label: '你的消息', find: '[data-user-message-bubble]', need: 'message' },
+  finalReply: { label: '正式回复', find: '[data-final-response],[data-local-conversation-final-assistant]' },
+  notice: { label: '出错时的提示卡片', find: 'aside,[role=alert]' },
   chatReply: { label: '“聊天”里的回复', find: '[data-chatgpt-assistant-response]' },
   timeSpent: { label: '“用时几秒”', find: '[data-turn-disclosure-button]' },
   turnActions: { label: '回复下面的图标', find: '.turn-action-controls' },
@@ -86,7 +88,11 @@ const CLICKABLE = [
 // 消息的编号写在哪
 const TURN_ID_ATTRIBUTES = ['data-turn-key', 'data-chatgpt-conversation-turn-id'];
 
-// 回复时发送键变成“停止”。各种语言的写法
+// 按钮上的字，都是从 ChatGPT 自己的语言包里抄的。回复时发送键变成“停止”；被停下来以后，会多一个“继续”
 const STOP_LABELS = new Set(['停止', 'Stop', '中止', 'Stopp', 'Arrêter', 'Detener', '중지', 'Parar', 'Остановить']);
 const SEND_LABELS = new Set(['发送', '傳送', 'Send', '送信', 'Senden', 'Envoyer', 'Enviar', '보내기', 'Отправить']);
+const RESUME_LABELS = new Set([
+  '继续', '繼續', '繼續回覆', '恢復', 'Resume', '再開', 'Fortsetzen', 'Reprendre', 'Reanudar', 'Retomar',
+  '다시 시작', 'Возобновить',
+]);
 if (typeof module !== 'undefined') module.exports = { ELEMENTS, SELECT };

@@ -29,6 +29,19 @@ function hasStopButton(composer) {
   return [...composer.querySelectorAll('button[aria-label]')].some(b => STOP_LABELS.has(b.getAttribute('aria-label')));
 }
 
+// 最后一次回复是怎么停下来的：done 写完了，stopped 被你停了，failed 出错了
+function howItEnded(composers, lastTurn) {
+  const buttons = [...composers, lastTurn].flatMap(part => part ? [...part.querySelectorAll('button')] : []);
+  const canResume = buttons.some(button => {
+    const label = button.getAttribute('aria-label') || button.textContent.trim();
+    return RESUME_LABELS.has(label) && isVisible(button);
+  });
+  if (canResume) return 'stopped';
+  if (!lastTurn) return 'done';
+  const hasNotice = [...lastTurn.querySelectorAll(SELECT.notice)].some(isVisible);
+  return hasNotice || !lastTurn.querySelector(SELECT.finalReply) ? 'failed' : 'done';
+}
+
 function pageName(composers, turns) {
   if (composers.some(c => c.matches(SELECT.home) || c.querySelector(SELECT.home))) return 'home';
   return composers.length || turns.length ? 'chat' : 'other';
@@ -40,9 +53,11 @@ function readState() {
   const turns = findVisible(SELECT.turn);
   const pane = findVisible(SELECT.pane)[0] || findVisible(SELECT.main)[0];
   const area = pane ? pane.getBoundingClientRect() : { left: 0, right: innerWidth };
+  const busy = composers.some(hasStopButton);
   return {
     page: pageName(composers, turns),
-    busy: composers.some(hasStopButton),
+    busy,
+    ended: busy ? null : howItEnded(composers, turns.at(-1)),
     waiting: findVisible(SELECT.ask).length > 0,
     first: turns.length ? turnId(turns[0]) : null,
     top: composerTop(),
