@@ -1,0 +1,32 @@
+// 在 ChatGPT 页面里跑。只看结构：标签、标志、大小、颜色。不读任何文字。
+(() => {
+  const okv = v => /^[A-Za-z_-]{0,28}$/.test(v) ? v : v === '' ? '' : '*';           // 带数字的多半是编号，一律打码
+  const vis = e => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0; };
+  const R = e => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].map(Math.round); };
+  const DEAD = '[data-app-shell-active-page="false"] *,[inert] *,[hidden] *';
+  const label = b => { const l = b.getAttribute('aria-label') || ''; return l.length < 24 && !/[.\d/]/.test(l) ? l : l ? '*' : ''; };
+  const roots = () => [...document.querySelectorAll('[data-codex-composer-root]')].filter(e => !e.matches(DEAD) && vis(e));
+  window.__probe = {
+    tree() {
+      const out = [], walk = (e, d) => {
+        if (out.length > 700 || d > 26) return; const b = R(e), big = b[2] * b[3] > 30000 && b[2] > 60, mark = [...e.attributes].some(a => /^data-(app-shell|codex|sidebar|composer|thread|chatgpt|turn|above|content)/.test(a.name));
+        if (big || (mark && vis(e))) { const s = getComputedStyle(e), at = {}; for (const a of e.attributes) if (a.name.startsWith('data-') || a.name === 'role') at[a.name] = okv(a.value); out.push({ d, t: e.tagName.toLowerCase(), b, at, c: String(e.className.baseVal ?? e.className).slice(0, 140), bg: s.backgroundColor, im: s.backgroundImage === 'none' ? 0 : 1, p: s.position, z: s.zIndex, o: s.overflowY, bf: s.backdropFilter === 'none' ? 0 : 1 }); }
+        if (e.tagName !== 'svg') for (const k of e.children) walk(k, d + 1);
+      }; walk(document.body, 0); return out;
+    },
+    info() {
+      const h = {}; for (const a of document.documentElement.attributes) h[a.name] = okv(a.value);
+      return { w: innerWidth, h: innerHeight, dpr: devicePixelRatio, html: h };
+    },
+    state() {
+      const n = q => [...document.querySelectorAll(q)].filter(e => !e.matches(DEAD) && vis(e)).length, r = roots();
+      return {
+        page: r.some(e => e.matches('[data-composer-placement=home]') || e.querySelector('[data-composer-placement=home]')) ? 'home' : r.length ? 'chat' : 'other', composers: r.length,
+        buttons: r.flatMap(e => [...e.querySelectorAll('button')].filter(vis).map(b => [label(b), okv(b.dataset.testid || ''), b.type, b.disabled ? 'off' : 'on'].join('|'))).slice(0, 24),
+        streaming: n('[data-content-streaming=true]') + n('[data-w-streaming]'), finishing: n('[data-turn-finishing]'), busy: n('main [aria-busy=true]'), approval: n('[data-codex-approval-surface]'), request: n('[data-codex-composer-request-navigation]'),
+        turns: n('[data-turn-key],[data-chatgpt-conversation-turn]'), sideCollapsed: !n('[data-sidebar-navigation-root]'), focus: document.hasFocus(), hidden: document.hidden,
+      };
+    },
+  };
+  return true;
+})()
