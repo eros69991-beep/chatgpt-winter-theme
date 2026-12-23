@@ -1,9 +1,10 @@
 // 接到真正的 ChatGPT。只看状态和位置，不读聊天内容；所有东西挂在 <body> 下自己的一层里，不改它的元素。
+// 它有两套页面：“工作”和“聊天”，输入框和消息的标志不一样，两套都要认
 const Q = {
-  composer: '[data-codex-composer-root]', turn: '[data-turn-key],[data-chatgpt-conversation-turn]', pane: '[data-app-shell-main-pane]', main: 'main[data-app-shell-main-surface]', side: '[data-sidebar-navigation-root]',
+  composer: ':is([data-codex-composer-root],[data-chatgpt-composer])', turn: '[data-turn-key],[data-chatgpt-conversation-turn]', pane: '[data-app-shell-main-pane]', main: 'main[data-app-shell-main-surface]', side: '[data-sidebar-navigation-root]',
   ask: '[data-codex-approval-surface],[data-codex-composer-request-navigation]', home: '[data-composer-placement=home]', checklist: '[data-sidebar-checklist-rows]', footer: '[data-thread-scroll-footer=true]',
   dead: '[data-app-shell-active-page="false"] *,[inert] *,[hidden] *',
-  busyText: 'button,a,input,textarea,select,summary,label,video,iframe,webview,[contenteditable=true],[role=button],[role=menu],[role=dialog],[role=listbox],[role=tab],[data-codex-composer-root],[data-app-shell-titlebar],aside,[data-content-search-unit-key],[data-conversation-bubble]',
+  busyText: 'button,a,input,textarea,select,summary,label,video,iframe,webview,[contenteditable=true],[role=button],[role=menu],[role=dialog],[role=listbox],[role=tab],[data-codex-composer-root],[data-chatgpt-composer],[data-app-shell-titlebar],aside,[data-content-search-unit-key],[data-user-message-bubble]',
 };
 // 回复时发送键变成“停止”。各种语言的写法
 const STOP = new Set(['停止', 'Stop', '中止', 'Stopp', 'Arrêter', 'Detener', '중지', 'Parar', 'Остановить']);
@@ -15,7 +16,7 @@ function readState() {
   const c = live(Q.composer), turns = live(Q.turn), last = c.at(-1), home = c.some(e => e.matches(Q.home) || e.querySelector(Q.home));
   const stop = c.some(e => [...e.querySelectorAll('button[aria-label]')].some(b => STOP.has(b.getAttribute('aria-label'))));
   const p = live(Q.pane)[0] || live(Q.main)[0], b = p ? p.getBoundingClientRect() : { left: 0, right: innerWidth };
-  return { page: home ? 'home' : last || turns.length ? 'chat' : 'other', busy: stop, waiting: live(Q.ask).length > 0, first: turns[0] ? turns[0].getAttribute('data-turn-key') || turns[0].getAttribute('data-chatgpt-conversation-turn-id') || '' : null, side: Math.max(0, Math.round(b.left)), right: Math.max(0, Math.round(innerWidth - b.right)), away: document.hidden || !document.hasFocus() };
+  return { page: home ? 'home' : last || turns.length ? 'chat' : 'other', busy: stop, waiting: live(Q.ask).length > 0, first: turns[0] ? turns[0].getAttribute('data-turn-key') || turns[0].getAttribute('data-chatgpt-conversation-turn-id') || '' : null, top: Math.round((c.map(e => e.querySelector('[data-composer-body]')).find(e => e && seen(e))?.getBoundingClientRect().top) ?? innerHeight - 118), side: Math.max(0, Math.round(b.left)), right: Math.max(0, Math.round(innerWidth - b.right)), away: document.hidden || !document.hasFocus() };
 }
 // 前后两次状态 → 告诉大脑发生了什么
 class Watch {
@@ -54,27 +55,36 @@ class Winter {
   }
   tick(burst = true) {
     const s = this.s = readState(), now = Date.now(), H = document.documentElement;
-    this.root.dataset.t = H.dataset.theme === 'dark' || (!H.dataset.theme && matchMedia('(prefers-color-scheme:dark)').matches) ? 'night' : 'day'; H.dataset.xm = this.root.dataset.t; H.dataset.xmPage = s.page;
-    this.watch.feed(s, now); this.brain.tick(now); this.place(burst); this.parts();
+    this.root.dataset.t = H.dataset.theme === 'dark' || (!H.dataset.theme && matchMedia('(prefers-color-scheme:dark)').matches) ? 'night' : 'day'; H.dataset.xm = this.root.dataset.t; H.dataset.xmPage = s.page; H.dataset.xmSide = s.side > 60 ? 'open' : 'shut';
+    this.watch.feed(s, now); this.brain.tick(now); this.place(burst); this.parts(); this.column(); this.dragon();
   }
   place(burst) {
-    const s = this.s, k = [innerWidth, innerHeight, s.side, s.right, s.page].join();
+    const s = this.s, k = [innerWidth, innerHeight, s.side, s.right, s.page, s.top].join();
     if (k !== this.key) {
-      const first = !this.key; this.key = k; const l = this.l = layout({ W: innerWidth, H: innerHeight, side: s.side, right: s.right, home: s.page === 'home' }); this.stage.place(l); const v = document.documentElement.style;
-      v.setProperty('--xm-tx', l.text.x - s.side + 'px'); v.setProperty('--xm-tw', l.text.w + 'px'); v.setProperty('--xm-cw', l.composer.w + 'px'); v.setProperty('--xm-cx', l.composer.x + 'px'); v.setProperty('--xm-room', `${l.room.w}px ${l.room.h}px`); if (!first) burst = false;
+      const first = !this.key; this.key = k; const l = this.l = layout({ W: innerWidth, H: innerHeight, side: s.side, right: s.right, home: s.page === 'home' }); l.lean.y = s.top - l.lean.h + l.lean.w * .10; this.stage.place(l); const v = document.documentElement.style;
+      v.setProperty('--xm-tx', l.text.x - s.side + 'px'); v.setProperty('--xm-tw', l.text.w + 'px'); v.setProperty('--xm-cw', l.composer.w + 'px'); v.setProperty('--xm-cx', l.composer.x + 'px'); v.setProperty('--xm-top', s.top + 'px'); v.setProperty('--xm-room', `${l.room.w}px ${l.room.h}px`); if (!first) burst = false;
     }
-    const at = s.page === 'other' ? null : resolve(this.l, this.want, this.brain.waiting); this.root.classList.toggle('xm-plain', s.page === 'other'); this.stage.show(at, burst && s.page !== 'other'); this.at = at;
+    const at = s.page === 'other' ? null : resolve(this.l, this.want, this.brain.waiting); this.root.classList.toggle('xm-plain', s.page === 'other'); this.stage.show(at, burst && s.page !== 'other'); this.at = at; document.documentElement.dataset.xmAt = at || '';
   }
   // 积雪和长龙：挂在它自己的元素旁边，它重画时丢了就补上
   parts() {
     for (const b of document.querySelectorAll(Q.composer + ' button[aria-label]')) { const l = b.getAttribute('aria-label'); b.toggleAttribute('data-xm-send', SEND.has(l) || STOP.has(l)); }
-    for (const f of live('[data-composer-floating-surface]')) if (f.closest(Q.composer)) {
+    for (const f of live('[data-composer-surface-variant]')) if (f.closest(Q.composer)) {
       const w = Math.round(f.getBoundingClientRect().width); let e = f.querySelector(':scope > .xm-cap'); if (w < 200) continue;
       if (!e) { e = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); e.setAttribute('class', 'xm-cap'); e.setAttribute('aria-hidden', 'true'); f.append(e); } if (e.dataset.w !== String(w)) { e.dataset.w = w; e.innerHTML = snowCap(w); }
     }
   }
+  column() {
+    const c = live('[data-thread-find-target=conversation]')[0], H = document.documentElement.style; if (!c) return; const p = c.parentElement.getBoundingClientRect(), d = Math.round(this.l.text.x - p.left) + 'px'; if (H.getPropertyValue('--xm-dx') !== d) H.setProperty('--xm-dx', d);
+  }
+  // “开始使用”卡片里的长龙：只读进度条上的数字
+  dragon() {
+    const bar = [...document.querySelectorAll('aside section [role=progressbar]')].find(seen), sec = bar && bar.closest('section'); document.querySelectorAll('.xm-drag').forEach(e => { if (!sec || e.parentNode !== sec) e.remove(); }); if (!sec) return;
+    const v = +bar.getAttribute('aria-valuenow'), m = +bar.getAttribute('aria-valuemax') || 100, lo = +bar.getAttribute('aria-valuemin') || 0; if (!(m > lo)) return; const k = ((v - lo) / (m - lo)).toFixed(3); let e = sec.querySelector(':scope > .xm-drag');
+    if (!e) { e = document.createElement('div'); e.className = 'xm-drag'; e.setAttribute('aria-hidden', 'true'); sec.append(e); } if (e.dataset.k !== k) { e.dataset.k = k; e.innerHTML = dragonBar(+k, 216); }
+  }
   memory() { return this.brain.memory(); }
   // 全部拆掉，恢复原样
-  destroy() { clearInterval(this.timer); this.stage.loops.stop(); this.off.forEach(f => f()); this.root.remove(); this.fx.remove(); this.css.remove(); document.querySelectorAll('.xm-cap').forEach(e => e.remove()); document.querySelectorAll('[data-xm-send]').forEach(e => e.removeAttribute('data-xm-send')); const H = document.documentElement; H.classList.remove('xm-over'); delete H.dataset.xm; delete H.dataset.xmPage; for (const n of ['tx', 'tw', 'cw', 'cx', 'room']) H.style.removeProperty('--xm-' + n); }
+  destroy() { clearInterval(this.timer); this.stage.loops.stop(); this.off.forEach(f => f()); this.root.remove(); this.fx.remove(); this.css.remove(); document.querySelectorAll('.xm-cap,.xm-drag').forEach(e => e.remove()); document.querySelectorAll('[data-xm-send]').forEach(e => e.removeAttribute('data-xm-send')); const H = document.documentElement; H.classList.remove('xm-over'); delete H.dataset.xm; delete H.dataset.xmPage; delete H.dataset.xmAt; delete H.dataset.xmSide; for (const n of ['tx', 'dx', 'tw', 'cw', 'cx', 'top', 'room']) H.style.removeProperty('--xm-' + n); }
 }
 if (typeof module !== 'undefined') module.exports = { Watch, STOP };

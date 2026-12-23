@@ -30,40 +30,57 @@ with sync_playwright() as p:
                 g.evaluate("([a,b])=>{mock.side(a);mock.right(b)}",[side,right])
                 for th in('light','dark'):
                     g.evaluate("t=>mock.theme(t)",th)
-                    for page in('home','chat'):
-                        mock({'page':page,'busy':False,'ask':False,'id':'a','turns':3});g.evaluate("()=>__xm.w.tick(false)");w(520)   # 等房间滑完
+                    for kind,page in(('work','home'),('work','chat'),*((('chat','home'),('chat','chat')) if th=='light' else ())):
+                        mock({'kind':kind,'page':page,'busy':False,'ask':False,'id':'a','turns':3});g.evaluate("()=>__xm.w.tick(false)");w(520)   # 等房间滑完
                         for want in('window','desk','near'):
-                            g.evaluate("v=>{const w=__xm.w;w.want=v;w.tick(false)}",want);w(60);s=g.evaluate(SHE);t=f"{W}x{H} 侧栏{'开' if side else '收'} 右栏{'开' if right else '收'} {th} {page} {want}";comp=g.evaluate(BOX,'[data-composer-floating-surface]')
+                            g.evaluate("v=>{const w=__xm.w;w.want=v;w.tick(false)}",want);w(60);s=g.evaluate(SHE);t=f"{W}x{H} 侧栏{'开' if side else '收'} 右栏{'开' if right else '收'} {th} {kind}-{page} {want}";comp=g.evaluate(BOX,'[data-composer-surface-variant]')
+                            rail=g.evaluate(BOX,'[data-composer-utility-rail]');comp=[*comp[:3],rail[3]] if rail else comp
+                            if rail:ck(abs(rail[0]-comp[0])<=1 and abs(rail[2]-comp[2])<=1,f'{t}：下面那排和输入框不一样宽 {comp} {rail}')
                             pane=g.evaluate(BOX,'[data-app-shell-main-pane]');ck(comp[0]>=pane[0]-1 and comp[2]<=pane[2]+1 and comp[3]<=H,f'{t}：输入框出界 {comp}')
                             if not s:continue
                             fx,fy=FACE[s['p']];b0=s['b'];x,y=b0[0]+(b0[2]-b0[0])*fx,b0[1]+(b0[3]-b0[1])*fy;face=[x-15,y-20,x+15,y+20]
                             ck(face[0]>=pane[0] and face[2]<=pane[2] and face[1]>0,f'{t}：脸出画面');ck(not hit(face,comp),f'{t}：输入框挡住脸')
                             if page=='chat':
-                                for m in g.evaluate("()=>[...document.querySelectorAll('[data-turn-key] [data-content-search-unit-key]')].map(e=>{const b=e.getBoundingClientRect();return[b.x,b.y,b.right,b.bottom]})"):ck(not hit(m,face),f'{t}：文字压到脸')
+                                for m in g.evaluate("()=>[...document.querySelectorAll('[data-content-search-unit-key]')].map(e=>{const b=e.getBoundingClientRect();return[b.x,b.y,b.right,b.bottom]})"):ck(not hit(m,face),f'{t}：文字压到脸')
+                            hi=g.evaluate(BOX,'[class*=GreetingRegion] .inline-block')
+                            if hi:ck(not hit(hi,[x-(b0[2]-b0[0])*.22,b0[1],x+(b0[2]-b0[0])*.22,b0[3]],4),f'{t}：问候语压到她');ck(not hit(hi,comp,2) and hi[0]>=pane[0] and hi[2]<=pane[2],f'{t}：问候语压到输入框或出界')
                             ck(g.evaluate("([x,y])=>!!__xm.w.under({target:document.elementFromPoint(x,y),clientX:x,clientY:y,isTrusted:true})",[x,y]),f'{t}：点不到她')
-    # —— 状态：真的点、真的变 ——
-    g.set_viewport_size({'width':1408,'height':798});g.evaluate("()=>{mock.side(true);mock.right(false);mock.theme('light')}");mock({'page':'chat','turns':2});start(NOMEM);w(900);ck(st()['at']=='window',f"平时不在窗台 {st()['at']}")
-    pt=lambda:(lambda s:(s['b'][0]+(s['b'][2]-s['b'][0])*FACE[s['p']][0],s['b'][1]+(s['b'][3]-s['b'][1])*FACE[s['p']][1]))(g.evaluate(SHE))
-    g.mouse.click(*pt());w(1100);ck(st()['at']=='table','点她没过来');g.mouse.click(*pt());w(1100);ck(st()['at']=='window','再点没回去')
-    g.mouse.click(900,150);w(600);ck(st()['at']=='window','点别处她也动了')
-    g.evaluate("()=>{hits.length=0}");g.click('#send');g.click('#tg');w(400);g.click('#tg');ck(g.evaluate("()=>hits.join()")=='send,tg,tg','ChatGPT 自己的按钮点不到了')
-    fast=lambda ms:g.evaluate("m=>{const r=Date.now;const o=Date.__o||(Date.__o=0);Date.__o=o+m;if(!Date.__r){Date.__r=r;Date.now=()=>Date.__r.call(Date)+Date.__o}}",ms)
-    mock({'busy':True});w(500);ck(st()['busy'],'没认出正在回复');ck(st()['at']=='window','刚开始回复就跑了');fast(21000);w(1200);ck(st()['at']=='desk',f"忙了 20 秒没去电脑前 {st()['at']}")
-    mock({'ask':True,'busy':False});w(1300);ck(st()['waiting'] and st()['at']=='table','等确认时没过来');g.evaluate("()=>{hits.length=0}");g.click('#ok');ck(g.evaluate("()=>hits.join()")=='ok','确认按钮点不到')
-    mock({'ask':False,'busy':True});w(1300);ck(st()['at']=='desk','确认后没回去干活');fast(11*60000);w(400);mock({'busy':False,'turns':3});w(1300);ck(st()['at']=='table','活干完没过来');fast(31000);w(1300);ck(st()['at']=='window','待了 30 秒没回去')
-    fast(11*60000);mock({'busy':True});w(400);fast(21000);w(1200);mock({'busy':False,'id':'b','turns':2});w(1300);ck(st()['at']!='table','切到别的聊天，被当成活干完了')
-    mock({'page':'other'});w(900);ck(st()['at'] is None and g.evaluate(SHE) is None,'插件页她还在');mock({'page':'chat'});w(900);ck(g.evaluate(SHE) is not None,'从插件页回来她没了')
-    # —— 她的元素被重画掉，会补上；字看得清 ——
-    ck(g.evaluate("()=>document.querySelectorAll('.xm-cap path').length")==2,'输入框没有积雪');mock({'turns':3});w(500);ck(g.evaluate("()=>document.querySelectorAll('.xm-cap').length")==1,'重画以后积雪没补上')
+    # —— 没有白块盖住房间；输入框四角是圆的 ——
+    g.set_viewport_size({'width':1408,'height':798});g.evaluate("()=>{mock.side(true);mock.right(false)}");OWN='[data-composer-surface-variant],[data-composer-utility-rail],[data-content-search-unit-key],[data-turn-disclosure-button],[class*=GreetingRegion] .inline-block,header button,.xm-cap'
+    px=lambda:np.array(Image.open(io.BytesIO(g.screenshot())).convert('RGB')).astype(int)
     for th in('light','dark'):
-        g.evaluate("t=>mock.theme(t)",th);w(1600);R=g.evaluate("()=>[...document.querySelectorAll('[data-turn-key] [data-content-search-unit-key]:not([data-local-conversation-user-anchor]),[data-conversation-bubble],.nav button')].map(e=>{const b=e.getBoundingClientRect();return{n:e.textContent.slice(0,6),b:[b.x+6,b.y+4,b.right-6,b.bottom-4],c:getComputedStyle(e).color.match(/[\\d.]+/g).slice(0,3).map(Number)}}).filter(o=>o.b[1]>50&&o.b[3]<680)")
-        if shot:g.screenshot(path=f'{shot}-{th}.png')
-        g.add_style_tag(content='.hid [data-turn-key] *,.hid .nav button{-webkit-text-fill-color:transparent!important}');g.evaluate("()=>document.body.classList.add('hid')");w(200);im=np.array(Image.open(io.BytesIO(g.screenshot())).convert('RGB'));g.evaluate("()=>document.body.classList.remove('hid')")
-        for o in R:
-            x0,y0,x1,y1=[int(v) for v in o['b']];z=lum(im[y0:y1,x0:x1]);c=lum(o['c']);v=(np.maximum(z,c)+.05)/(np.minimum(z,c)+.05);k=float(np.percentile(v,2));ck(k>=4.5,f"{th} “{o['n']}”看不清，对比度 {k:.1f}")
+        for kind,page in(('work','home'),('work','chat'),('chat','home'),('chat','chat')):
+            g.evaluate("t=>mock.theme(t)",th);mock({'kind':kind,'page':page,'turns':2,'id':'a'});g.evaluate("()=>{const w=__xm.w;w.want='window';w.tick(false)}");w(1300);a=px();g.evaluate("()=>document.getElementById('root').style.visibility='hidden'");w(80);c=px();g.evaluate("()=>document.getElementById('root').style.visibility=''")
+            m=np.ones(a.shape[:2],bool);m[:,:264]=0
+            for x0,y0,x1,y1 in g.evaluate("q=>[...document.querySelectorAll(q)].map(e=>{const b=e.getBoundingClientRect();return[b.x,b.y,b.right,b.bottom].map(Math.round)})",OWN):m[max(0,y0-30):y1+45,max(0,x0-32):x1+32]=0   # 自己的底和它的影子
+            d=np.abs(a-c).max(2);k=float((d[m]>18).mean());ck(m.sum()>2e5,'能比的地方太少');ck(k<.02,f'{th} {kind}-{page}：房间被盖住了 {k:.0%}')
+            q=g.evaluate(BOX,'[data-composer-surface-variant]');r=g.evaluate(BOX,'[data-composer-utility-rail]') or q;X=int(q[0]);Y=int(r[3]);corner=a[Y-4:Y-1,X+1:X+4].mean((0,1));inside=a[Y-22:Y-18,X+8:X+12].mean((0,1));ck(np.abs(corner-inside).max()>6,f'{th} {kind}-{page}：输入框左下角是方的')
+    for kind in('work','chat'):
+        n0=len(bad)
+        # —— 状态：真的点、真的变 ——
+        g.set_viewport_size({'width':1408,'height':798});g.evaluate("()=>{mock.side(true);mock.right(false);mock.theme('light')}");mock({'kind':kind,'page':'chat','busy':False,'ask':False,'id':'a','turns':2});start(NOMEM);w(900);ck(st()['at']=='window',f"平时不在窗台 {st()['at']}")
+        pt=lambda:(lambda s:(s['b'][0]+(s['b'][2]-s['b'][0])*FACE[s['p']][0],s['b'][1]+(s['b'][3]-s['b'][1])*FACE[s['p']][1]))(g.evaluate(SHE))
+        g.mouse.click(*pt());w(1100);ck(st()['at']=='table','点她没过来');g.mouse.click(*pt());w(1100);ck(st()['at']=='window','再点没回去')
+        g.mouse.click(900,150);w(600);ck(st()['at']=='window','点别处她也动了')
+        g.evaluate("()=>{hits.length=0}");g.click('#send');g.click('#tg');w(400);g.click('#tg');ck(g.evaluate("()=>hits.join()")=='send,tg,tg','ChatGPT 自己的按钮点不到了')
+        fast=lambda ms:g.evaluate("m=>{const r=Date.now;const o=Date.__o||(Date.__o=0);Date.__o=o+m;if(!Date.__r){Date.__r=r;Date.now=()=>Date.__r.call(Date)+Date.__o}}",ms)
+        mock({'busy':True});w(500);ck(st()['busy'],'没认出正在回复');ck(st()['at']=='window','刚开始回复就跑了');fast(21000);w(1200);ck(st()['at']=='desk',f"忙了 20 秒没去电脑前 {st()['at']}")
+        mock({'ask':True,'busy':False});w(1300);ck(st()['waiting'] and st()['at']=='table','等确认时没过来');g.evaluate("()=>{hits.length=0}");g.click('#ok');ck(g.evaluate("()=>hits.join()")=='ok','确认按钮点不到')
+        mock({'ask':False,'busy':True});w(1300);ck(st()['at']=='desk','确认后没回去干活');fast(11*60000);w(400);mock({'busy':False,'turns':3});w(1300);ck(st()['at']=='table','活干完没过来');fast(31000);w(1300);ck(st()['at']=='window','待了 30 秒没回去')
+        fast(11*60000);mock({'busy':True});w(400);fast(21000);w(1200);mock({'busy':False,'id':'b','turns':2});w(1300);ck(st()['at']!='table','切到别的聊天，被当成活干完了')
+        mock({'page':'other'});w(900);ck(st()['at'] is None and g.evaluate(SHE) is None,'插件页她还在');mock({'page':'chat'});w(900);ck(g.evaluate(SHE) is not None,'从插件页回来她没了')
+        # —— 她的元素被重画掉，会补上；字看得清 ——
+        ck(g.evaluate("()=>document.querySelector('.xm-drag')?.dataset.k")=='0.170','卡片里的长龙不对');ck(g.evaluate("()=>document.querySelectorAll('.xm-cap path').length")==2,'输入框没有积雪');mock({'turns':3});w(500);ck(g.evaluate("()=>document.querySelectorAll('.xm-cap').length")==1,'重画以后积雪没补上')
+        for th in('light','dark'):
+            g.evaluate("t=>mock.theme(t)",th);w(1600);R=g.evaluate("()=>[...document.querySelectorAll('[data-turn-key] [data-content-search-unit-key]:not([data-local-conversation-user-anchor]),[data-chatgpt-assistant-response],[data-user-message-bubble],[data-turn-disclosure-button],.nav button')].map(e=>{const b=e.getBoundingClientRect();return{n:e.textContent.slice(0,6),b:[b.x+6,b.y+4,b.right-6,b.bottom-4],c:getComputedStyle(e).color.match(/[\\d.]+/g).slice(0,3).map(Number)}}).filter(o=>o.b[1]>50&&o.b[3]<680)")
+            if shot:g.screenshot(path=f'{shot}-{kind}-{th}.png')
+            g.add_style_tag(content='.hid [data-content-search-unit-key],.hid [data-content-search-unit-key] *,.hid [data-turn-key] *,.hid .nav button{-webkit-text-fill-color:transparent!important}');g.evaluate("()=>document.body.classList.add('hid')");w(200);im=np.array(Image.open(io.BytesIO(g.screenshot())).convert('RGB'));g.evaluate("()=>document.body.classList.remove('hid')")
+            for o in R:
+                x0,y0,x1,y1=[int(v) for v in o['b']];z=lum(im[y0:y1,x0:x1]);c=lum(o['c']);v=(np.maximum(z,c)+.05)/(np.minimum(z,c)+.05);k=float(np.percentile(v,2));ck(k>=4.5,f"{kind} {th} “{o['n']}”看不清，对比度 {k:.1f}")
+        bad[n0:]=[f'[{kind}] {m}' for m in bad[n0:]]
     # —— 拆掉以后和没装一样 ——
-    g.evaluate("()=>{mock.theme('light');__xm.stop()}");mock({'page':'home','busy':False,'ask':False,'turns':3,'id':'a'});w(500);g.mouse.move(5,790);g.add_style_tag(content='x{}')
-    a,c=[np.array(Image.open(io.BytesIO(q)).convert('RGB')).astype(int) for q in(before,g.screenshot())];ck(np.abs(a-c).max()<=2,'拆掉以后画面和原来不一样');ck(g.evaluate("()=>!document.querySelector('[id^=xm],[class*=xm-],[data-xm-send],.st-who')&&!document.documentElement.dataset.xm&&!document.documentElement.style.length"),'拆掉以后有残留')
+    g.evaluate("()=>{mock.theme('light');__xm.stop()}");mock({'kind':'work','page':'home','busy':False,'ask':False,'turns':3,'id':'a'});w(500);g.mouse.move(5,790);g.add_style_tag(content='x{}')
+    a,c=[np.array(Image.open(io.BytesIO(q)).convert('RGB')).astype(int) for q in(before,g.screenshot())];ck(np.abs(a-c).max()<=2,'拆掉以后画面和原来不一样');ck(g.evaluate("()=>!document.querySelector('[id^=xm],[class*=xm-],.xm-drag,[data-xm-send],.st-who')&&!document.documentElement.dataset.xm&&!document.documentElement.style.length"),'拆掉以后有残留')
     ck(not err,'页面报错：'+'; '.join(err[:3]));b.close()
 print(f'检查 {n} 项，失败 {len(bad)} 项')
 for m in bad[:40]:print(' ✗',m)
