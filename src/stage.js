@@ -1,10 +1,14 @@
 // 房间和她。只管摆放、瞬移、淡入淡出。
 class Stage {
-  constructor(root, base) {
+  constructor(root, base, cfg) {
     this.root = root; this.base = base; this.shown = undefined; this.tm = 0;
     root.innerHTML = `<div class="st-room">${this._pair('room')}<i class="st-glow"></i>${['window', 'desk', 'table'].map(p => `<div class="st-who" data-p="${p}">${this._pair(p)}</div>`).join('')}</div>`;
     this.room = root.firstChild; this.lean = document.createElement('div'); this.lean.className = 'st-who st-lean'; this.lean.dataset.p = 'input'; this.lean.innerHTML = this._pair('lean');
     this.still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    this.loops = new Loops(base, cfg, { still: this.still, theme: () => (root.closest('[data-t]') || root).dataset.t });
+    this.room.insertBefore(this.loops.fire, this.room.querySelector('.st-glow')); this.el('window').append(this.loops.idle);
+    const pc = (e, s, b) => { e.style.left = (s.x - b.x) / b.w * 100 + '%'; e.style.top = (s.y - b.y) / b.h * 100 + '%'; e.style.width = s.w / b.w * 100 + '%'; };
+    pc(this.loops.fire, SHEET.fire, { x: 0, y: 0, w: 1920, h: 1080 }); pc(this.loops.idle, SHEET.idle, { x: SPOT.window.x * 1920, y: SPOT.window.y * 1080, w: SPOT.window.w * 1920, h: 401 });
   }
   _pair(n) { return `<img class="dy" src="${this.base}${n}-day.webp" alt=""><img class="nt" src="${this.base}${n}-night.webp" alt="">`; }
   mount(leanHost, fxCanvas) { leanHost.append(this.lean); this.fx = new SnowBurst(fxCanvas); }

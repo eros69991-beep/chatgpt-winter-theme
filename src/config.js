@@ -7,5 +7,9 @@ const CONFIG = {
   visitCooldownMs: 30 * 60e3,  // 过来找你的最短间隔（等你确认不受限）
   longAwayMs: 30 * 60e3,       // 离开多久算“好久不见”
   visitStayMs: 6e3,            // 过来后看你多久
+  idleLoopMs: 6e3,             // 窗台上尾巴、发梢摆一圈多久
+  fireLoopMs: 3e3,             // 炉火一圈多久
+  blinkEveryMs: [4e3, 13e3],   // 隔多久眨一次眼（随机取）
+  blinkShutMs: 120,            // 闭眼多久
 };
 if (typeof module !== 'undefined') module.exports = { CONFIG };

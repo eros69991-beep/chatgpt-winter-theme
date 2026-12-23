@@ -5,3 +5,5 @@
 .nt{opacity:0}[data-t=night] .nt{opacity:1}[data-t=night] .st-who .dy{opacity:0}
 .st-glow{position:absolute;left:27%;top:48%;width:27%;height:44%;background:radial-gradient(closest-side,rgba(255,150,70,.42),transparent);mix-blend-mode:screen;opacity:.22;animation:stg 1.7s ease-in-out infinite alternate}[data-t=night] .st-glow{opacity:.75}
 @keyframes stg{0%{transform:scale(1)}35%{transform:scale(1.05)}60%{transform:scale(.98)}100%{transform:scale(1.07)}}
+
+.st-idle,.st-fire{position:absolute;height:auto;display:block}.st-idle[hidden],.st-fire[hidden]{display:none}.st-who.live img{visibility:hidden}

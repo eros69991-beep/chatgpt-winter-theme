@@ -41,7 +41,7 @@ function snowcap(w){const W=w-24;let x=0,t='M0 13',b='',i=0;const up=[7,4,8,5,3,
 $('snowcap').innerHTML=`<path d="${t}${b}L0 14z" fill="var(--snow2)" transform="translate(0 1.500)"/><path d="${t}${b}L0 14z" fill="var(--snow)"/>`}
 // —— 窗口与布局 ——
 let S={W:1440,H:900,side:true,right:false,fit:false},home=true,l,last=null;
-const stage=new Stage($('bg'),window.ASSETS||'../assets/');stage.mount($('lh'),$('fx'));
+const stage=new Stage($('bg'),window.ASSETS||'../assets/',CONFIG);stage.mount($('lh'),$('fx'));
 // 贴底：没往上翻过，窗口怎么变都停在最新一条
 let stick=true;$('scroll').addEventListener('scroll',()=>{const c=$('scroll');if(!c.dataset.auto)stick=c.scrollHeight-c.scrollTop-c.clientHeight<40});
 const toEnd=()=>{const c=$('scroll');c.dataset.auto=1;c.scrollTop=c.scrollHeight;requestAnimationFrame(()=>delete c.dataset.auto)};
@@ -85,6 +85,6 @@ $('f').onsubmit=e=>{e.preventDefault();const t=$('q').value.trim();if(!t||job)re
 new ResizeObserver(relayout).observe($('pit'));setT();setInterval(setT,6e4);relayout();
 function frame(t){const d=Math.min(t-lt,1000)*speed;lt=t;const e=vt+d;while(vt<e){vt=Math.min(e,vt+100);sim()}document.querySelectorAll('[data-job]').forEach(b=>b.disabled=!!job);$('go').disabled=!!job;if($('away').classList.contains('on'))$('aw').textContent=job?(brain.waiting?'AI 停下来等你确认了。':'AI 还在干活，等它忙完 40 秒再切回去看。'):'AI 那边没有在跑的活了。';requestAnimationFrame(frame)}
 requestAnimationFrame(t=>{lt=t;frame(t);setTimeout(()=>brain.open(vt,'demo'),900)});
-window.__t={S,relayout,get l(){return l},get last(){return last},brain,start,go:p=>{want=p;act(false)},home:v=>{home=v;relayout()},theme:m=>{mode=m;setT()},ask,get job(){return job}};
+window.__t={S,stage,relayout,get l(){return l},get last(){return last},brain,start,go:p=>{want=p;act(false)},home:v=>{home=v;relayout()},theme:m=>{mode=m;setT()},ask,get job(){return job}};
 }
 </script></body></html>

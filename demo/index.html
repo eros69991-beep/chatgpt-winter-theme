@@ -20,6 +20,8 @@ html,body{height:100%;margin:0}body{background:#3a2a31;color:#fbeee4;font:15px/1
 .nt{opacity:0}[data-t=night] .nt{opacity:1}[data-t=night] .st-who .dy{opacity:0}
 .st-glow{position:absolute;left:27%;top:48%;width:27%;height:44%;background:radial-gradient(closest-side,rgba(255,150,70,.42),transparent);mix-blend-mode:screen;opacity:.22;animation:stg 1.7s ease-in-out infinite alternate}[data-t=night] .st-glow{opacity:.75}
 @keyframes stg{0%{transform:scale(1)}35%{transform:scale(1.05)}60%{transform:scale(.98)}100%{transform:scale(1.07)}}
+
+.st-idle,.st-fire{position:absolute;height:auto;display:block}.st-idle[hidden],.st-fire[hidden]{display:none}.st-who.live img{visibility:hidden}
 /* 冬日限定皮肤：结霜的玻璃、积雪、圣诞红 */
 .xm{--ink:#2c1f1f;--dim:#75615d;--panel:#f7f2ec;--panel2:rgba(255,253,250,.90);--line:rgba(120,70,60,.24);--gold:#b5813a;--wine:#ab2230;--wine2:#8b1924;--rose:rgba(171,34,48,.09);--veil:250,246,241;--code:rgba(252,248,243,.93);--shadow:rgba(90,50,40,.20);--dg:#fffdf8;--do:#6d5550;--dy:#d9a95a;--dh:#6b4a3a;--dh2:#3a2620;--dt:rgba(120,70,60,.16);--snow:#fff;--snow2:#d9e4ee;--side:url(../assets/side-day.webp);color-scheme:light;color:var(--ink)}
 .xm[data-t=night]{--ink:#f7ece3;--dim:#c4aca4;--panel:#1d191f;--panel2:rgba(38,27,30,.88);--line:rgba(255,220,195,.17);--gold:#eab467;--wine:#b32635;--wine2:#8c1a27;--rose:rgba(255,200,180,.09);--veil:24,16,19;--code:rgba(20,14,17,.92);--shadow:rgba(0,0,0,.45);--dg:#f6efe8;--do:#3a2a2c;--dy:#e0b066;--dh:#8a634c;--dh2:#2c1c18;--dt:rgba(255,225,205,.16);--side:url(../assets/side-night.webp);--snow:#eef4fb;--snow2:#a9bfd4;color-scheme:dark}
@@ -83,6 +85,10 @@ const CONFIG = {
   visitCooldownMs: 30 * 60e3,  // 过来找你的最短间隔（等你确认不受限）
   longAwayMs: 30 * 60e3,       // 离开多久算“好久不见”
   visitStayMs: 6e3,            // 过来后看你多久
+  idleLoopMs: 6e3,             // 窗台上尾巴、发梢摆一圈多久
+  fireLoopMs: 3e3,             // 炉火一圈多久
+  blinkEveryMs: [4e3, 13e3],   // 隔多久眨一次眼（随机取）
+  blinkShutMs: 120,            // 闭眼多久
 };
 
 
@@ -294,13 +300,63 @@ ${leg}<path d="${fin}" fill="var(--dy)" stroke="var(--do)" stroke-width=".7" str
 }
 
 
+// 小动静：窗台上的她和炉火。只播精灵表，不碰聊天内容。坐标是 1920×1080 房间图里的像素，由 tools/idle.py 算出。
+const SHEET = {
+  idle: { x: 941, y: 419, w: 334, h: 402, n: 40, col: 8 },
+  blink: { x: 1022, y: 470, w: 38, h: 38, n: 40, col: 40 },
+  fire: { x: 700, y: 585, w: 150, h: 140, n: 36, col: 6 },
+};
+// 一圈里播到第几格：i 是当前格，j 是下一格，f 是两格之间的比例
+const loopPos = (t, ms, n) => { const p = (t % ms + ms) % ms / ms * n, i = Math.floor(p) % n; return { i, j: (i + 1) % n, f: p - Math.floor(p) }; };
+const cell = (s, i) => [i % s.col * s.w, Math.floor(i / s.col) * s.h, s.w, s.h];
+class Blink {
+  constructor(cfg, rand = Math.random) { this.c = cfg; this.r = rand; this.at = null; }
+  _next(t) { const [a, b] = this.c.blinkEveryMs; this.at = t + a + (b - a) * this.r(); }
+  shut(t) { if (this.at === null) this._next(t); if (t < this.at) return false; if (t < this.at + this.c.blinkShutMs) return true; this._next(t); return false; }
+}
+// 什么时候该动：系统没开“减少动态效果”，窗口也没被藏起来
+const shouldRun = (still, hidden) => !still && !hidden;
+class Loops {
+  constructor(base, cfg, { still, theme }) {
+    this.base = base; this.c = cfg; this.still = still; this.theme = theme; this.img = {}; this.blink = new Blink(cfg); this.timer = 0; this.k = null; this.last = 0;
+    const cv = n => { const c = document.createElement('canvas'); c.width = SHEET[n].w; c.height = SHEET[n].h; c.className = 'st-' + n; c.hidden = true; return c; };
+    this.idle = cv('idle'); this.fire = cv('fire');
+    if (!still) { document.addEventListener('visibilitychange', () => this.sync()); this._load(theme()).then(() => { this.sync(); this._load(theme() === 'night' ? 'day' : 'night'); }); }
+  }
+  _load(t) { if (!this.img[t]) { const o = this.img[t] = { ok: false }; o.p = Promise.all(['idle', 'blink', 'fire'].map(n => { const i = o[n] = new Image(); i.src = `${this.base}${n}-${t}.webp`; return i.decode(); })).then(() => { o.ok = true; }).catch(() => {}); } return this.img[t].p; }   // 图没读到就一直用静止图
+  sync() { const run = shouldRun(this.still, document.hidden); if (run && !this.timer) { this.last = performance.now(); this.timer = setInterval(() => this.tick(performance.now()), 50); this.tick(this.last); } else if (!run && this.timer) { clearInterval(this.timer); this.timer = 0; } }
+  tick(t) {
+    const want = this.theme() === 'night' ? 1 : 0, need = want ? 'night' : 'day';
+    if (!(this.img[need] && this.img[need].ok)) { this._load(need); if (this.k === null) return; } else if (this.k === null) this.k = want; else this.k += Math.sign(want - this.k) * Math.min(Math.abs(want - this.k), (t - this.last) / 1200);   // 换白天晚上和房间一起慢慢变
+    this.last = t; const D = this.img.day, N = this.img.night, k = this.k;
+    const layers = [[D, 1, k < 1], [N, k, k > 0]].filter(([o, , on]) => on && o && o.ok);
+    this._draw(this.fire, 'fire', loopPos(t, this.c.fireLoopMs, SHEET.fire.n), layers, false);
+    // 她在窗台上才画
+    if (!this.idle.parentNode || this.idle.parentNode.classList.contains('on')) this._draw(this.idle, 'idle', loopPos(t, this.c.idleLoopMs, SHEET.idle.n), layers, this.blink.shut(t));
+  }
+  _draw(cv, n, p, layers, shut) {
+    const g = cv.getContext('2d'), s = SHEET[n]; g.globalAlpha = 1; g.clearRect(0, 0, s.w, s.h);
+    for (const [o, a] of layers) {
+      g.globalAlpha = a; g.drawImage(o[n], ...cell(s, p.i), 0, 0, s.w, s.h);
+      if (p.f > .02) { g.globalAlpha = a * p.f; g.drawImage(o[n], ...cell(s, p.j), 0, 0, s.w, s.h); }
+      if (shut) { const b = SHEET.blink; g.globalAlpha = a; g.drawImage(o.blink, ...cell(b, p.f < .5 ? p.i : p.j), b.x - s.x, b.y - s.y, b.w, b.h); }
+    }
+    if (cv.hidden) { cv.hidden = false; if (cv.parentNode) cv.parentNode.classList.add('live'); }
+  }
+}
+
+
 // 房间和她。只管摆放、瞬移、淡入淡出。
 class Stage {
-  constructor(root, base) {
+  constructor(root, base, cfg) {
     this.root = root; this.base = base; this.shown = undefined; this.tm = 0;
     root.innerHTML = `<div class="st-room">${this._pair('room')}<i class="st-glow"></i>${['window', 'desk', 'table'].map(p => `<div class="st-who" data-p="${p}">${this._pair(p)}</div>`).join('')}</div>`;
     this.room = root.firstChild; this.lean = document.createElement('div'); this.lean.className = 'st-who st-lean'; this.lean.dataset.p = 'input'; this.lean.innerHTML = this._pair('lean');
     this.still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    this.loops = new Loops(base, cfg, { still: this.still, theme: () => (root.closest('[data-t]') || root).dataset.t });
+    this.room.insertBefore(this.loops.fire, this.room.querySelector('.st-glow')); this.el('window').append(this.loops.idle);
+    const pc = (e, s, b) => { e.style.left = (s.x - b.x) / b.w * 100 + '%'; e.style.top = (s.y - b.y) / b.h * 100 + '%'; e.style.width = s.w / b.w * 100 + '%'; };
+    pc(this.loops.fire, SHEET.fire, { x: 0, y: 0, w: 1920, h: 1080 }); pc(this.loops.idle, SHEET.idle, { x: SPOT.window.x * 1920, y: SPOT.window.y * 1080, w: SPOT.window.w * 1920, h: 401 });
   }
   _pair(n) { return `<img class="dy" src="${this.base}${n}-day.webp" alt=""><img class="nt" src="${this.base}${n}-night.webp" alt="">`; }
   mount(leanHost, fxCanvas) { leanHost.append(this.lean); this.fx = new SnowBurst(fxCanvas); }
@@ -333,7 +389,7 @@ function snowcap(w){const W=w-24;let x=0,t='M0 13',b='',i=0;const up=[7,4,8,5,3,
 $('snowcap').innerHTML=`<path d="${t}${b}L0 14z" fill="var(--snow2)" transform="translate(0 1.500)"/><path d="${t}${b}L0 14z" fill="var(--snow)"/>`}
 // —— 窗口与布局 ——
 let S={W:1440,H:900,side:true,right:false,fit:false},home=true,l,last=null;
-const stage=new Stage($('bg'),window.ASSETS||'../assets/');stage.mount($('lh'),$('fx'));
+const stage=new Stage($('bg'),window.ASSETS||'../assets/',CONFIG);stage.mount($('lh'),$('fx'));
 // 贴底：没往上翻过，窗口怎么变都停在最新一条
 let stick=true;$('scroll').addEventListener('scroll',()=>{const c=$('scroll');if(!c.dataset.auto)stick=c.scrollHeight-c.scrollTop-c.clientHeight<40});
 const toEnd=()=>{const c=$('scroll');c.dataset.auto=1;c.scrollTop=c.scrollHeight;requestAnimationFrame(()=>delete c.dataset.auto)};
@@ -377,6 +433,6 @@ $('f').onsubmit=e=>{e.preventDefault();const t=$('q').value.trim();if(!t||job)re
 new ResizeObserver(relayout).observe($('pit'));setT();setInterval(setT,6e4);relayout();
 function frame(t){const d=Math.min(t-lt,1000)*speed;lt=t;const e=vt+d;while(vt<e){vt=Math.min(e,vt+100);sim()}document.querySelectorAll('[data-job]').forEach(b=>b.disabled=!!job);$('go').disabled=!!job;if($('away').classList.contains('on'))$('aw').textContent=job?(brain.waiting?'AI 停下来等你确认了。':'AI 还在干活，等它忙完 40 秒再切回去看。'):'AI 那边没有在跑的活了。';requestAnimationFrame(frame)}
 requestAnimationFrame(t=>{lt=t;frame(t);setTimeout(()=>brain.open(vt,'demo'),900)});
-window.__t={S,relayout,get l(){return l},get last(){return last},brain,start,go:p=>{want=p;act(false)},home:v=>{home=v;relayout()},theme:m=>{mode=m;setT()},ask,get job(){return job}};
+window.__t={S,stage,relayout,get l(){return l},get last(){return last},brain,start,go:p=>{want=p;act(false)},home:v=>{home=v;relayout()},theme:m=>{mode=m;setT()},ask,get job(){return job}};
 }
 </script></body></html>
