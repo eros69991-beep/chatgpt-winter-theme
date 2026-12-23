@@ -125,6 +125,7 @@ class Winter {
     this.brain.tick(now);
     this.place(burst);
     this.health.check(this.state, now);
+    this.stage.loops.sync();   // 有的切换不发 blur（焦点原来在内嵌页面里），每次都核对一下
     updateDragon();
   }
 

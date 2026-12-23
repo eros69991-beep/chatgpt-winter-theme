@@ -53,27 +53,11 @@
   height: 44%;
   background: radial-gradient(closest-side, rgba(255, 150, 70, 0.42), transparent);
   mix-blend-mode: screen;
-  opacity: 0.22;
-  animation: stg 1.7s ease-in-out infinite alternate;
+  opacity: 0.22; /* 忽大忽小由 loop.js 控制，和她同一个节奏，省一半处理器 */
 }
 [data-t='night'] .st-glow {
   opacity: 0.75;
 }
-@keyframes stg {
-  0% {
-    transform: scale(1);
-  }
-  35% {
-    transform: scale(1.05);
-  }
-  60% {
-    transform: scale(0.98);
-  }
-  100% {
-    transform: scale(1.07);
-  }
-}
-
 .st-loop {
   position: absolute;
   height: auto;
@@ -96,10 +80,12 @@
   background: radial-gradient(closest-side, rgba(255, 214, 240, 0.5), transparent);
   mix-blend-mode: screen;
   opacity: 0.16;
-  animation: scr 5s ease-in-out infinite;
 }
 [data-t='night'] .st-who[data-p='desk']::after {
   opacity: 0.4;
+}
+.st-who.on[data-p='desk']::after {
+  animation: scr 5s steps(12) infinite; /* 每秒十来次就够了，太细看不出来 */
 }
 @keyframes scr {
   0%,
@@ -119,9 +105,12 @@
     filter: brightness(0.95);
   }
 }
+/* 你切到别的窗口时，光也停下来。标记由 loop.js 加 */
+[data-st-rest] .st-who[data-p='desk']::after {
+  animation-play-state: paused;
+}
 @media (prefers-reduced-motion: reduce) {
-  .st-glow,
-  .st-who[data-p='desk']::after {
+  .st-who.on[data-p='desk']::after {
     animation: none;
   }
 }

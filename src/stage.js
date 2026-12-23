@@ -16,6 +16,7 @@ class Stage {
     this._buildLean();
     const theme = () => (root.closest('[data-t]') || root).dataset.t;
     this.loops = new Loops(base, cfg, { still: this.still, theme });
+    this.loops.glow = this.room.querySelector('.st-glow');
     this._placeLoops();
     for (const name of ['window', 'desk', 'table', 'input']) this.el(name).append(this._hitButton(name));
   }

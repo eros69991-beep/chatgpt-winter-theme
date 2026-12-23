@@ -106,6 +106,17 @@ with sync_playwright() as p:
                 x0,y0,x1,y1=[int(v) for v in o['b']];z=lum(im[y0:y1,x0:x1]);c=lum(o['c']);v=(np.maximum(z,c)+.05)/(np.minimum(z,c)+.05);k=float(np.percentile(v,2));ck(k>=4.5,f"{kind} {th} “{o['n']}”看不清，对比度 {k:.1f}")
         bad[n0:]=[f'[{kind}] {m}' for m in bad[n0:]]
     ck(g.evaluate("()=>[...document.querySelectorAll('[data-content-search-unit-key]')].filter(e=>e.querySelector('[data-user-message-bubble]')).every(e=>/, 0\\)$/.test(getComputedStyle(e).backgroundColor))"),'你发的那句外面多了一层白底')
+    # —— 切到别的窗口：动画全停、停在睁眼；换白天晚上也跟着换；回来接着动 ——
+    if not Q:
+        g.evaluate("()=>{mock.theme('light');mock.set({kind:'work',page:'chat',busy:false,ask:false,ended:'done',turns:2,id:'a'});window.away=v=>{document.hasFocus=()=>!v;window.dispatchEvent(new Event(v?'blur':'focus'))}}");start(NOMEM);w(1500)
+        grab=lambda n:g.evaluate("n=>document.querySelector(`.st-loop[data-loop=${n}]`).toDataURL()",n);glow=lambda:g.evaluate("async()=>{const e=document.querySelector('.st-glow'),a=e.style.transform;await new Promise(r=>setTimeout(r,400));return a!==e.style.transform}")
+        x=grab('window');w(700);ck(x!=grab('window'),'看着的时候她没在动');ck(glow(),'看着的时候炉火的光没在动')
+        ck(g.evaluate("()=>getComputedStyle(document.querySelector('.st-who[data-p=desk]'),'::after').animationName")=='none','她不在电脑前，屏幕的光还在白白地算')
+        g.evaluate("()=>{const b=__xm.w.stage.loops.blink;b.level=()=>2}");w(150);g.evaluate("()=>{window.lv=[];const L=__xm.w.stage.loops,d=L._draw.bind(L);L._draw=(...a)=>{lv.push(a[4]);d(...a)};away(true)}");w(200)
+        x,y=grab('window'),grab('fire');w(900);ck(x==grab('window') and y==grab('fire'),'切走了还在画');ck(not glow(),'切走了炉火的光还在动');ck(g.evaluate("()=>lv.length>0&&lv.every(v=>v===0)"),'切走时停在了闭眼的画面')
+        g.evaluate("()=>mock.theme('dark')");w(1200);z=grab('window');ck(z!=x,'切走时换成晚上，她还是白天的样子');w(600);ck(z==grab('window'),'换完晚上没停下来');ck(g.evaluate("()=>__xm.w.stage.loops.timer")==0,'切走了定时器还在')
+        g.evaluate("()=>{delete __xm.w.stage.loops.blink.level;away(false)}");w(900);ck(z!=grab('window') and glow(),'切回来没接着动')
+        g.evaluate("()=>{document.hasFocus=()=>false}");w(500);ck(g.evaluate("()=>__xm.w.stage.loops.timer")==0,'没收到 blur，就没停');g.evaluate("()=>{delete document.hasFocus;mock.theme('light')}");w(1500)
     # —— ChatGPT 更新后标志换了：每个必须的元素，少了都要认出来；没少就不许误报 ——
     NEED=json.loads(subprocess.check_output(['node','-e',"const{ELEMENTS}=require('./app/elements.js');console.log(JSON.stringify(Object.values(ELEMENTS).filter(e=>e.need).map(e=>[e.label,e.find])))"],cwd=ROOT))
     fresh=lambda:(start(NOMEM),g.evaluate("()=>{__xm.w.health.waitMs=600}"));miss=lambda:g.evaluate("()=>__xm.status().missing")

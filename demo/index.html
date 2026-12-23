@@ -68,27 +68,11 @@ html,body{height:100%;margin:0}body{background:#3a2a31;color:#fbeee4;font:15px/1
   height: 44%;
   background: radial-gradient(closest-side, rgba(255, 150, 70, 0.42), transparent);
   mix-blend-mode: screen;
-  opacity: 0.22;
-  animation: stg 1.7s ease-in-out infinite alternate;
+  opacity: 0.22; /* 忽大忽小由 loop.js 控制，和她同一个节奏，省一半处理器 */
 }
 [data-t='night'] .st-glow {
   opacity: 0.75;
 }
-@keyframes stg {
-  0% {
-    transform: scale(1);
-  }
-  35% {
-    transform: scale(1.05);
-  }
-  60% {
-    transform: scale(0.98);
-  }
-  100% {
-    transform: scale(1.07);
-  }
-}
-
 .st-loop {
   position: absolute;
   height: auto;
@@ -111,10 +95,12 @@ html,body{height:100%;margin:0}body{background:#3a2a31;color:#fbeee4;font:15px/1
   background: radial-gradient(closest-side, rgba(255, 214, 240, 0.5), transparent);
   mix-blend-mode: screen;
   opacity: 0.16;
-  animation: scr 5s ease-in-out infinite;
 }
 [data-t='night'] .st-who[data-p='desk']::after {
   opacity: 0.4;
+}
+.st-who.on[data-p='desk']::after {
+  animation: scr 5s steps(12) infinite; /* 每秒十来次就够了，太细看不出来 */
 }
 @keyframes scr {
   0%,
@@ -134,9 +120,12 @@ html,body{height:100%;margin:0}body{background:#3a2a31;color:#fbeee4;font:15px/1
     filter: brightness(0.95);
   }
 }
+/* 你切到别的窗口时，光也停下来。标记由 loop.js 加 */
+[data-st-rest] .st-who[data-p='desk']::after {
+  animation-play-state: paused;
+}
 @media (prefers-reduced-motion: reduce) {
-  .st-glow,
-  .st-who[data-p='desk']::after {
+  .st-who.on[data-p='desk']::after {
     animation: none;
   }
 }
@@ -1178,6 +1167,20 @@ const PACK = {
 const FRAME_MS = 50;
 const THEME_FADE_MS = 1200;   // 换白天晚上，和房间一起慢慢变
 
+// 炉火的光忽大忽小：[走到哪了, 放大多少]，走完再倒着走回来
+const GLOW_MS = 1700;
+const GLOW_STEPS = [[0, 1], [.35, 1.05], [.6, .98], [1, 1.07]];
+
+function glowScale(t) {
+  const lap = t / GLOW_MS;
+  const p = Math.floor(lap) % 2 ? 1 - lap % 1 : lap % 1;
+  const next = GLOW_STEPS.findIndex(([at], i) => i > 0 && p <= at);
+  const [fromAt, from] = GLOW_STEPS[next - 1];
+  const [toAt, to] = GLOW_STEPS[next];
+  const eased = (1 - Math.cos((p - fromAt) / (toAt - fromAt) * Math.PI)) / 2;
+  return from + (to - from) * eased;
+}
+
 // 图从哪来：试玩页是文件夹，接到 ChatGPT 时是一个函数
 const assetUrl = (base, name) => typeof base === 'function' ? base(name) : `${base}${name}.webp`;
 
@@ -1218,8 +1221,11 @@ class Blink {
   }
 }
 
-// 什么时候该动：系统没开“减少动态效果”，窗口也没被藏起来
-const shouldRun = (still, hidden) => !still && !hidden;
+// 什么时候该动：系统没开“减少动态效果”，你也正在看这个窗口
+const shouldRun = (still, away) => !still && !away;
+
+// 窗口被藏起来，或者你切到了别的窗口
+const isAway = () => document.hidden || !document.hasFocus();
 
 class Loops {
   constructor(base, cfg, { still, theme }) {
@@ -1231,6 +1237,7 @@ class Loops {
     this.timer = 0;
     this.last = 0;
     this.night = null;    // 0 是白天，1 是晚上，换的时候在中间
+    this.glow = null;     // 炉火的光，由 Stage 交过来
     this.img = {};        // “位置-白天晚上” → 读好的图
     this.cv = {};         // 位置 → 画布
     this.seen = {};       // 位置 → 上次在那里是什么时候
@@ -1238,7 +1245,11 @@ class Loops {
 
     for (const name in PACK) this.cv[name] = this._makeCanvas(name);
     if (still) return;
-    document.addEventListener('visibilitychange', () => this.sync());
+    this.listening = new AbortController();
+    const options = { signal: this.listening.signal };
+    document.addEventListener('visibilitychange', () => this.sync(), options);
+    window.addEventListener('focus', () => this.sync(), options);
+    window.addEventListener('blur', () => this.sync(), options);
     const first = ['fire', 'window'].map(name => this._load(name, this.theme()));
     Promise.all(first).then(() => this.sync());
   }
@@ -1283,7 +1294,9 @@ class Loops {
 
   // 该动就动，该停就停
   sync() {
-    const run = shouldRun(this.still, document.hidden);
+    const run = shouldRun(this.still, isAway());
+    // 屏幕的光是样式里的动画，靠这个标记一起停，见 stage.css
+    document.documentElement.toggleAttribute('data-st-rest', !run);
     if (run && !this.timer) {
       this.last = performance.now();
       this.timer = setInterval(() => this.tick(performance.now()), FRAME_MS);
@@ -1291,23 +1304,39 @@ class Loops {
     } else if (!run && this.timer) {
       clearInterval(this.timer);
       this.timer = 0;
+      this.tick(performance.now(), 0);   // 停在睁眼的画面上，免得一直闭着眼
+    } else if (!run && this.night !== null && this.night !== this._nightTarget()) {
+      this._redrawResting();
     }
+  }
+
+  // 停着的时候换了白天晚上：把看得见的动画换成新的那套，画一格就停
+  async _redrawResting() {
+    this.night = this._nightTarget();
+    const showing = Object.keys(PACK).filter(name => !this.cv[name].hidden);
+    await Promise.all(showing.map(name => this._load(name, this.theme())));
+    if (!this.timer && !this.still) this.tick(performance.now(), 0);
   }
 
   stop() {
     this.still = true;
     clearInterval(this.timer);
     this.timer = 0;
+    this.listening?.abort();
+    this.img = {};
+    document.documentElement.removeAttribute('data-st-rest');
   }
 
-  tick(t) {
+  tick(t, blinkLevel = this.blink.level(t)) {
     this._fadeTheme(t);
-    const blinkLevel = this.blink.level(t);
+    if (this.glow) this.glow.style.transform = `scale(${glowScale(t).toFixed(3)})`;
     for (const name in PACK) this._tickOne(name, t, blinkLevel);
   }
 
+  _nightTarget() { return this.theme() === 'night' ? 1 : 0; }
+
   _fadeTheme(t) {
-    const target = this.theme() === 'night' ? 1 : 0;
+    const target = this._nightTarget();
     if (this.night === null) this.night = target;
     const step = Math.min(Math.abs(target - this.night), (t - this.last) / THEME_FADE_MS);
     this.night += Math.sign(target - this.night) * step;
@@ -1402,6 +1431,7 @@ class Stage {
     this._buildLean();
     const theme = () => (root.closest('[data-t]') || root).dataset.t;
     this.loops = new Loops(base, cfg, { still: this.still, theme });
+    this.loops.glow = this.room.querySelector('.st-glow');
     this._placeLoops();
     for (const name of ['window', 'desk', 'table', 'input']) this.el(name).append(this._hitButton(name));
   }
