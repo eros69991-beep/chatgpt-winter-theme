@@ -1,4 +1,4 @@
-"""主题贴到仿真的 ChatGPT 上：状态认得准、位置对、不挡按钮、能拆干净。python3 test/app_check.py"""
+"""主题贴到仿真的 ChatGPT 上：状态认得准、位置对、不挡按钮、能拆干净。python3 test/app_check.py；只改了样式就用 QUICK=1，十几秒跑完，推 GitHub 前跑全套"""
 import sys,os,io,json,base64,pathlib,subprocess
 from playwright.sync_api import sync_playwright
 import numpy as np
@@ -13,7 +13,7 @@ BOX="q=>{const e=document.querySelector(q);if(!e)return null;const b=e.getBoundi
 SHE="()=>{const e=document.querySelector('.st-who.on');if(!e)return null;const b=e.getBoundingClientRect(),h=e.querySelector('.st-hit').getBoundingClientRect();return{p:e.dataset.p,b:[b.x,b.y,b.right,b.bottom]}}"
 FACE={'window':(.38,.2),'desk':(.5,.2),'table':(.44,.5),'input':(.4,.5),'small':(.4,.5)}
 hit=lambda a,b,m=0:a[0]<b[2]-m and b[0]<a[2]-m and a[1]<b[3]-m and b[1]<a[3]-m
-shot=os.environ.get('SHOT')
+shot=os.environ.get('SHOT');Q=os.environ.get('QUICK')
 with sync_playwright() as p:
     exe='/usr/bin/google-chrome';b=p.chromium.launch(**({'executable_path':exe} if os.path.exists(exe) else {'channel':'chrome'}),args=['--no-sandbox'])
     g=b.new_page(viewport={'width':1408,'height':798});err=[];g.on('pageerror',lambda e:err.append(str(e)));g.goto((ROOT/'test/mock.html').as_uri());before=g.screenshot();html=g.evaluate("()=>document.documentElement.outerHTML")
@@ -23,7 +23,7 @@ with sync_playwright() as p:
     start(NOMEM);w=lambda t=700:g.wait_for_timeout(t);st=lambda:g.evaluate("()=>__xm.status()");mock=lambda o:g.evaluate("o=>mock.set(o)",o)
     w(1200);ck(st()['page']=='home','新聊天页没认出来')
     # —— 每种窗口、每个位置：不压字、不挡输入框、脸在画面里、点得到 ——
-    for W,H in((1408,798),(1920,1050),(1200,760),(1000,760),(760,760)):
+    for W,H in((1408,798),(1920,1050),(1200,760),(1000,760),(760,760))[:0 if Q else 5]:
         g.set_viewport_size({'width':W,'height':H})
         for side in(True,False):
             for right in((False,True) if W>=1408 else (False,)):
@@ -62,7 +62,7 @@ with sync_playwright() as p:
             ck(all(r.std(0).max()<2 for r in rows),f'{th} 侧栏{side}：资料库顶上露出房间了');ck(max(np.abs(rows[0].mean(0)-r.mean(0)).max() for r in rows)<2,f'{th} 侧栏{side}：资料库页头有色差')
             ck(np.abs(a[600:780].mean((0,1))-rows[1].mean(0)).max()<14,f'{th}：下面和页头差太多')
     g.evaluate("()=>{mock.theme('light');mock.side(true)}")
-    for kind in('work','chat'):
+    for kind in('work','chat')[:0 if Q else 2]:
         n0=len(bad)
         # —— 状态：真的点、真的变 ——
         g.set_viewport_size({'width':1408,'height':798});g.evaluate("()=>{mock.side(true);mock.right(false);mock.theme('light')}");mock({'kind':kind,'page':'chat','busy':False,'ask':False,'id':'a','turns':2});start(NOMEM);w(900);ck(st()['at']=='window',f"平时不在窗台 {st()['at']}")
