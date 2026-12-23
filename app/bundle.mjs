@@ -7,7 +7,7 @@ export const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'
 const ASSETS = path.join(ROOT, 'assets');
 const SCRIPTS = [
   'src/config', 'src/layout', 'src/brain', 'src/fx', 'src/dragon', 'src/snowcap', 'src/loop', 'src/stage',
-  'app/elements', 'app/page', 'app/watch', 'app/health', 'app/decor', 'app/adapter', 'app/entry',
+  'app/elements', 'app/page', 'app/watch', 'app/health', 'app/decor', 'app/switches', 'app/adapter', 'app/entry',
 ];
 const read = file => fs.readFileSync(path.join(ROOT, file), 'utf8');
 
@@ -15,7 +15,8 @@ function script() {
   // 每个文件最后那行 module.exports 是给测试用的，页面里不要
   const code = SCRIPTS.map(name => read(name + '.js')).join('\n').replace(/^if \(typeof module.*$/gm, '');
   // 先停掉旧的，再换新的，不然两份一起跑
-  return `(() => {\nglobalThis.__xm?.stop();\n${code}\nreturn true;\n})()`;
+  const switchesCss = `const SWITCHES_CSS = ${JSON.stringify(read('app/switches.css'))};`;
+  return `(() => {\nglobalThis.__xm?.stop();\n${switchesCss}\n${code}\nreturn true;\n})()`;
 }
 
 // 从 theme.css 里取出一组颜色变量，图片先留个记号，贴的时候再换成真的网址

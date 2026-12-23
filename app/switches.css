@@ -1,0 +1,107 @@
+/* 三个开关。主题关掉以后也要在，所以颜色自己带，不用皮肤里的变量 */
+#xm-switches {
+  --bg: #fdfaf6;
+  --ink: #2c1f1f;
+  --edge: rgba(120, 70, 60, 0.24);
+  --off: #d6cbc5;
+  --on: #ab2230;
+}
+html[data-theme='dark'] #xm-switches,
+html[data-xm='night'] #xm-switches {
+  --bg: #271c20;
+  --ink: #f7ece3;
+  --edge: rgba(255, 220, 195, 0.17);
+  --off: #594a4d;
+  --on: #c22b3c;
+}
+#xm-switches [hidden] {
+  display: none !important;
+}
+#xm-switches button {
+  font: inherit;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  margin: 0;
+  cursor: pointer;
+  -webkit-app-region: no-drag; /* 顶栏能拖窗口，不写这句就点不到 */
+}
+#xm-switches button:focus-visible {
+  outline: 2px solid var(--on);
+  outline-offset: -2px;
+}
+#xm-switches .xm-corner {
+  position: fixed;
+  top: 9px;
+  z-index: 60;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--on);
+  background: var(--bg);
+  box-shadow: 0 0 0 1px var(--edge);
+}
+#xm-switches .xm-menu {
+  position: fixed;
+  z-index: 61;
+  width: 224px;
+  box-sizing: border-box;
+  padding: 6px;
+  border-radius: 14px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  box-shadow: 0 12px 34px rgba(40, 20, 15, 0.3);
+}
+#xm-switches .xm-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 37px;
+  padding: 0 8px 0 10px;
+  border-radius: 9px;
+  font-size: 14px;
+}
+#xm-switches .xm-menu button:hover {
+  background: rgba(171, 34, 48, 0.09);
+}
+#xm-switches .xm-menu button:disabled {
+  opacity: 0.4;
+  cursor: default;
+  background: none;
+}
+#xm-switches .xm-menu i {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--off);
+  transition: background 0.15s;
+}
+#xm-switches .xm-menu i::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+#xm-switches [aria-checked='true'] i {
+  background: var(--on);
+}
+#xm-switches [aria-checked='true'] i::after {
+  transform: translateX(14px);
+}
+@media (prefers-reduced-motion: reduce) {
+  #xm-switches .xm-menu i,
+  #xm-switches .xm-menu i::after {
+    transition: none;
+  }
+}

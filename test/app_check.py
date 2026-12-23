@@ -117,6 +117,26 @@ with sync_playwright() as p:
         g.evaluate("()=>mock.theme('dark')");w(1200);z=grab('window');ck(z!=x,'切走时换成晚上，她还是白天的样子');w(600);ck(z==grab('window'),'换完晚上没停下来');ck(g.evaluate("()=>__xm.w.stage.loops.timer")==0,'切走了定时器还在')
         g.evaluate("()=>{delete __xm.w.stage.loops.blink.level;away(false)}");w(900);ck(z!=grab('window') and glow(),'切回来没接着动')
         g.evaluate("()=>{document.hasFocus=()=>false}");w(500);ck(g.evaluate("()=>__xm.w.stage.loops.timer")==0,'没收到 blur，就没停');g.evaluate("()=>{delete document.hasFocus;mock.theme('light')}");w(1500)
+    # —— 三个开关：点水晶球打开，每个都管用，记得住，关掉主题后还打得开 ——
+    if not Q:
+        g.set_viewport_size({'width':1408,'height':798});g.evaluate("()=>{mock.theme('light');mock.side(true);mock.right(false);mock.set({kind:'work',page:'chat',busy:false,ask:false,ended:'done',turns:1,id:'a'})}");start(NOMEM);w(1500)
+        mid=lambda q:g.evaluate("q=>{const b=document.querySelector(q).getBoundingClientRect();return[b.x+b.width/2,b.y+b.height*.4]}",q);menu=lambda:g.evaluate("()=>!document.querySelector('.xm-menu').hidden");corner=lambda:g.evaluate("()=>!document.querySelector('.xm-corner').hidden")
+        row=lambda n:g.click(f'.xm-menu [data-name={n}]');mem=lambda:g.evaluate("()=>__xm.status().mem.settings");globe=lambda:g.mouse.click(*mid('.xm-globe'))
+        ck(not menu() and not corner(),'平时不该有菜单和雪花键');g.mouse.move(*mid('.xm-globe'));w(200);ck(g.evaluate("()=>document.documentElement.classList.contains('xm-over-globe')"),'鼠标移到水晶球上没反应')
+        globe();w(200);ck(menu(),'点水晶球没打开');B4=g.evaluate("()=>{const b=document.querySelector('.xm-menu').getBoundingClientRect();return b.x>=0&&b.y>=0&&b.right<=innerWidth&&b.bottom<=innerHeight}");ck(B4,'菜单出界了')
+        globe();w(200);ck(not menu(),'再点水晶球没关上');globe();w(200);g.keyboard.press('Escape');ck(not menu(),'按 Esc 没关上');globe();w(200);g.mouse.click(900,150);w(200);ck(not menu(),'点别处没关上')
+        globe();w(200);row('dim');w(700);ck(g.evaluate("()=>getComputedStyle(document.getElementById('xm-dim')).opacity")=='0.72','房间没调淡');ck(menu(),'拨完菜单不该自己关');row('dim');w(700);ck(g.evaluate("()=>getComputedStyle(document.getElementById('xm-dim')).opacity")=='0','房间没恢复')
+        row('stay');w(200);ck(mem()=={'theme':True,'stay':True,'dim':False},f'没记住 {mem()}');g.keyboard.press('Escape')
+        g.mouse.click(*g.evaluate("()=>{const b=document.querySelector('.st-who.on').getBoundingClientRect();return[b.x+b.width*.38,b.y+b.height*.2]}"));w(900);ck(st()['at']=='window','说好待在窗台，点她还是过来了')
+        g.evaluate("()=>{__xm.w.want='desk';__xm.w.tick()}");w(700);ck(st()['at']=='window','说好待在窗台，还是去了电脑前');g.evaluate("()=>{__xm.w.want='window'}");mock({'ask':True});w(1200);ck(st()['at']=='window','说好待在窗台，要确认时还是过来了');mock({'ask':False});w(700)
+        globe();w(200);row('stay');w(200);row('theme');w(400);ck(g.evaluate("()=>!document.querySelector('#xm-root,#xm-css,#xm-vars,.xm-cap,.xm-drag')&&!document.documentElement.dataset.xm"),'关掉主题没恢复原版');ck(corner() and not menu(),'关掉主题以后没有雪花键');ck(g.evaluate("()=>__xm.ok()") and g.evaluate("()=>__xm.status().theme")=='off','关掉以后会被当成掉了又贴回来')
+        r=g.evaluate("()=>{const a=document.querySelector('.xm-corner').getBoundingClientRect(),b=document.querySelector('[data-app-shell-header-slot=end]').getBoundingClientRect();return a.right<=b.left&&a.x>0}");ck(r,'雪花键压到 ChatGPT 的按钮')
+        g.click('.xm-corner');w(200);ck(menu(),'点雪花键没打开');ck(g.evaluate("()=>[...document.querySelectorAll('.xm-menu button')].map(b=>b.disabled).join()")=='false,true,true','主题关着，另外两个应该是灰的')
+        if shot:g.screenshot(path=f'{shot}-off.png')
+        saved=g.evaluate("()=>JSON.stringify(__xm.status().mem)");start(saved);w(500);ck(corner() and g.evaluate("()=>!document.getElementById('xm-root')"),'重开以后没记住主题是关着的')
+        g.click('.xm-corner');w(200);row('theme');w(1500);ck(st()['at']=='window' and not corner(),'重新打开主题没回来');globe();w(300);
+        if shot:g.screenshot(path=f'{shot}-menu.png')
+        g.keyboard.press('Escape');g.set_viewport_size({'width':700,'height':798});w(900);ck(corner()==(not g.evaluate("()=>__xm.w._globeShows()")),'看不到水晶球时该有雪花键');g.set_viewport_size({'width':1408,'height':798});w(900)
     # —— ChatGPT 更新后标志换了：每个必须的元素，少了都要认出来；没少就不许误报 ——
     NEED=json.loads(subprocess.check_output(['node','-e',"const{ELEMENTS}=require('./app/elements.js');console.log(JSON.stringify(Object.values(ELEMENTS).filter(e=>e.need).map(e=>[e.label,e.find])))"],cwd=ROOT))
     fresh=lambda:(start(NOMEM),g.evaluate("()=>{__xm.w.health.waitMs=600}"));miss=lambda:g.evaluate("()=>__xm.status().missing")

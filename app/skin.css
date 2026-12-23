@@ -352,3 +352,38 @@ html[data-xm] :--ask {
   border: 1px solid var(--gold) !important;
   border-radius: 14px;
 }
+/* 房间调淡：盖一层和背景同色的纱 */
+#xm-dim {
+  position: absolute;
+  inset: 0;
+  background: rgb(var(--veil));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+#xm-root.xm-dimmed #xm-dim {
+  opacity: 0.72;
+}
+/* 桌上的水晶球，点它打开开关。位置照着房间图量的 */
+.xm-globe {
+  position: absolute;
+  left: 28.18%;
+  top: 75.1%;
+  width: 5%;
+  height: 11.2%;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+}
+/* 鼠标移上去，玻璃球亮一圈，让人知道能点 */
+html.xm-over-globe .xm-globe::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.95),
+    0 0 22px 8px rgba(255, 255, 255, 0.85);
+}

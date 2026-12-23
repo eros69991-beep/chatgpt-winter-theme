@@ -1,8 +1,9 @@
 // 把房间和她接到真正的 ChatGPT 上。所有东西挂在 <body> 下自己的一层里。
-// 看状态在 page.js，判断发生了什么在 watch.js，小装饰在 decor.js，缺没缺东西在 health.js，她去哪由 src/brain.js 决定
+// 看状态在 page.js，判断发生了什么在 watch.js，小装饰在 decor.js，缺没缺东西在 health.js，开关在 switches.js，她去哪由 src/brain.js 决定
 const TICK_MS = 300;
 const HOVER_MS = 60;          // 鼠标移动时，最多隔这么久看一次底下是不是她
 const PAGE_GAP_MS = 250;      // 换页面的中间会空一下，这么久以内不算去了别的页
+const GLOBE = { x: .307, y: .785 };   // 水晶球在房间图里的位置，占图宽、图高的比例
 const COMPOSER_HEIGHT = 118;  // 一开始还没找到输入框时，先当它有这么高
 // 位置变量（--xm-名字）挂在哪些元素上。不能挂在 <html> 上：改一次，整页的样式都要重算，发第一句时会卡一下
 const VAR_HOLDERS = {
@@ -11,7 +12,8 @@ const VAR_HOLDERS = {
 };
 
 class Winter {
-  constructor(base, css, memory) {
+  constructor(base, css, memory, switches) {
+    this.switches = switches;
     this.want = 'window';     // 大脑想让她去哪
     this.at = null;           // 她现在在哪，null 是不在画面里
     this.state = null;        // 最近一次看到的状态
@@ -23,13 +25,14 @@ class Winter {
     this._addLayers(css);
     this.stage = new Stage(this.root.querySelector('#xm-bg'), base, CONFIG);
     this.stage.mount(this.root.querySelector('#xm-lean'), this.snow);
+    this._addGlobe();
     this.root.querySelectorAll('.st-hit').forEach(button => { button.tabIndex = -1; });
 
     const go = place => { this.want = place; this.place(true); };
     this.brain = new Brain(CONFIG, { go, gesture() {} }, { memory });
     this.watch = new Watch(this.brain);
     this.health = new HealthCheck();
-    this.stage.onpoke = () => this.brain.poke(Date.now());
+    this.stage.onpoke = () => { if (!switches.settings.stay) this.brain.poke(Date.now()); };
 
     this._listen();
     this._observe();
@@ -44,7 +47,7 @@ class Winter {
     this.root.className = 'xm';
     this.root.setAttribute('aria-hidden', 'true');
     this.root.dataset.t = 'day';
-    this.root.innerHTML = '<div id="xm-bg"></div><div id="xm-lean"></div><canvas id="xm-fx"></canvas>';
+    this.root.innerHTML = '<div id="xm-bg"></div><div id="xm-lean"></div><div id="xm-dim"></div><canvas id="xm-fx"></canvas>';
     this.snow = this.root.querySelector('#xm-fx');
 
     this.css = document.createElement('style');
@@ -64,22 +67,44 @@ class Winter {
     document.body.append(this.snow);   // 雪花要盖在最上面，但点不到它
   }
 
+  // 桌上的水晶球，点它打开开关
+  _addGlobe() {
+    this.globe = document.createElement('button');
+    this.globe.type = 'button';
+    this.globe.className = 'xm-globe';
+    this.globe.tabIndex = -1;
+    this.globe.setAttribute('aria-label', '冬日主题的开关');
+    this.globe.onclick = () => this.switches.toggle(this.globe);
+    this.stage.room.append(this.globe);
+  }
+
+  // 水晶球露在外面没有：没被侧边栏、输入框挡住，也没被挤出窗口
+  _globeShows() {
+    const { side, right, top } = this.state;
+    const { room } = this.layout;
+    const x = room.x + GLOBE.x * room.w;
+    const y = room.y + GLOBE.y * room.h;
+    return x > side && x < innerWidth - right && y < top;
+  }
+
   _listen() {
     const on = (target, name, handler, options) => {
       target.addEventListener(name, handler, options);
       this.cleanups.push(() => target.removeEventListener(name, handler, options));
     };
-    // 她垫在 ChatGPT 下面，所以不会挡任何按钮。点到空白处、底下又正好是她，才算点她
+    // 她和水晶球垫在 ChatGPT 下面，所以不会挡任何按钮。点到空白处、底下又正好是，才算点到
     on(document, 'click', event => {
       this._noticeStop(event);
-      const her = event.button === 0 && this.under(event);
-      if (her) her.click();
+      const hit = event.button === 0 && this.under(event);
+      if (hit) hit.click();
     }, true);
     let lastMove = 0;
     on(document, 'mousemove', event => {
       if (event.timeStamp - lastMove < HOVER_MS) return;
       lastMove = event.timeStamp;
-      document.documentElement.classList.toggle('xm-over', !!this.under(event));
+      const hit = this.under(event);
+      document.documentElement.classList.toggle('xm-over', !!hit);
+      document.documentElement.classList.toggle('xm-over-globe', hit === this.globe);
     }, { passive: true });
     on(window, 'resize', () => { this.layoutKey = ''; this.look(false); });
   }
@@ -105,7 +130,7 @@ class Winter {
     if (STOP_LABELS.has(button.getAttribute('aria-label'))) this.watch.stopClicked(Date.now());
   }
 
-  // 鼠标底下是不是她。是就返回她身上能点的那块
+  // 鼠标底下是不是她或者水晶球。是就返回能点的那块
   under(event) {
     const { target } = event;
     if (!event.isTrusted || !(target instanceof Element)) return null;
@@ -114,7 +139,7 @@ class Winter {
     const onText = [...target.childNodes].some(n => n.nodeType === Node.TEXT_NODE && n.nodeValue.trim());
     if (onText) return null;
     const stack = document.elementsFromPoint(event.clientX, event.clientY);
-    return stack.find(e => e.classList && e.classList.contains('st-hit')) || null;
+    return stack.find(e => e === this.globe || (e.classList && e.classList.contains('st-hit'))) || null;
   }
 
   tick(burst = true) {
@@ -176,15 +201,18 @@ class Winter {
 
   place(burst) {
     const { page, side, right, top } = this.state;
+    const { stay, dim } = this.switches.settings;
     const key = [innerWidth, innerHeight, side, right, page, top].join();
     if (key !== this.layoutKey) {
       const first = !this.layoutKey;
       this.layoutKey = key;
       this._arrange();
+      this.switches.showCorner(page !== 'other' && !this._globeShows());   // 资料库这些页面用不着
       if (!first) burst = false;       // 拖窗口、换页面时不放雪花
     }
     const elsewhere = page === 'other';
-    this.at = elsewhere ? null : resolve(this.layout, this.want, this.brain.waiting);
+    this.at = elsewhere ? null : resolve(this.layout, stay ? 'window' : this.want, this.brain.waiting);
+    this.root.classList.toggle('xm-dimmed', dim);
     this.root.classList.toggle('xm-plain', elsewhere);
     this.stage.show(this.at, burst && !elsewhere);
     document.documentElement.dataset.xmAt = this.at || '';
@@ -242,7 +270,7 @@ class Winter {
     this.root.remove();
     removeDecor();
     const html = document.documentElement;
-    html.classList.remove('xm-over');
+    html.classList.remove('xm-over', 'xm-over-globe');
     for (const name of ['xm', 'xmPage', 'xmAt', 'xmSide']) delete html.dataset[name];
   }
 }
