@@ -45,10 +45,12 @@ with sync_playwright() as p:
                         if pl=='near':
                             a=s['ask'];ck(a['y']>=s['scroll']['y'] and a['b']<=s['scroll']['b']+1,f'{t}：确认卡片看不全')
                             ck(s['she'] is not None,f'{t}：等确认时她没露面')
-                    # 字和背后真实画面的对比度
-                    g.evaluate("()=>document.getElementById('msgs').style.visibility='hidden'");g.wait_for_timeout(1300);im=np.array(Image.open(io.BytesIO(g.screenshot())).convert('RGB')).astype(float)
-                    r=g.evaluate("()=>{const b=document.getElementById('scroll').getBoundingClientRect(),c=getComputedStyle(document.getElementById('win')).color.match(/\\d+/g).map(Number);return[b.x,b.y,b.right,b.bottom,c]}");g.evaluate("()=>document.getElementById('msgs').style.visibility=''")
-                    z=lum(im[int(r[1]):int(r[3]),int(r[0]):int(r[2])]);c=lum(np.array(r[4],float));v=(np.maximum(z,c)+.05)/(np.minimum(z,c)+.05);w5=float(np.percentile(v,1));ck(w5>=4.5,f'{tag}：字看不清，最差对比度 {w5:.1f}')
+                    # 每个气泡、侧边栏每一行：把字隐去，拿背后的真实画面比对比度
+                    r=g.evaluate("""()=>[...document.querySelectorAll('#msgs>*,.xm-row,.xm-brand,.xm-card,.xm-in')].filter(e=>e.offsetParent&&!e.closest('.shut')).map(e=>{const c=document.getElementById('scroll').getBoundingClientRect(),b=e.getBoundingClientRect(),m=!!e.closest('#msgs');return{n:e.className,x:b.x+4,y:Math.max(b.y,m?c.y:0)+3,r:b.right-4,b:Math.min(b.bottom,m?c.bottom:9999)-3,c:getComputedStyle(e).color.match(/[\\d.]+/g).map(Number)}}).filter(o=>o.b-o.y>8)""")
+                    g.add_style_tag(content='.hidetext *{color:transparent!important}.hidetext #win *{transition:none!important}.hidetext .xm-row svg,.hidetext .xm-dragon,.hidetext .xm-in svg,.hidetext .xm-in button,.hidetext .xm-ask button,.hidetext #lh,.hidetext input::placeholder{opacity:0!important}');g.evaluate("()=>document.body.classList.add('hidetext')");g.wait_for_timeout(1300)
+                    im=np.array(Image.open(io.BytesIO(g.screenshot())).convert('RGB')).astype(float);g.evaluate("()=>document.body.classList.remove('hidetext')")
+                    for o in r:
+                        z=lum(im[int(o['y']):int(o['b']),int(o['x']):int(o['r'])]);c=lum(np.array(o['c'][:3],float));v=(np.maximum(z,c)+.05)/(np.minimum(z,c)+.05);w=float(np.percentile(v,2));ck(w>=4.5,f"{tag}：{o['n']} 字看不清，对比度 {w:.1f}")
     ck(not err,'页面报错：'+'; '.join(err[:3]));b.close()
 print(f'检查 {n} 项，失败 {len(bad)} 项')
 for m in bad[:40]:print(' ✗',m)

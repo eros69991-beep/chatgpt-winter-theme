@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <title>圣诞主题节奏试玩</title>
-<meta name="claude:search" content="ChatGPT 圣诞聊天主题的可玩原型：仿 ChatGPT 界面，描金侧边栏、公主房背景、黑长发白龙尾的龙娘女仆。可以拖窗口大小、收侧边栏、开右侧面板、切白天晚上，看她在窗台、电脑前、趴桌子、趴输入框之间瞬移。">
+<meta name="claude:search" content="ChatGPT 圣诞聊天主题的可玩原型：仿 ChatGPT 界面，结霜玻璃侧边栏、Q 版长龙进度条、公主房背景、黑长发白龙尾的龙娘女仆。可以拖窗口大小、收侧边栏、开右侧面板、切白天晚上，看她在窗台、电脑前、趴桌子、趴输入框之间瞬移。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 html,body{height:100%;margin:0}body{background:#3a2a31;color:#fbeee4;font:15px/1.6 "PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
@@ -10,7 +10,7 @@ html,body{height:100%;margin:0}body{background:#3a2a31;color:#fbeee4;font:15px/1
 #lab input{width:120px;accent-color:#e0b476}#st{flex-basis:100%;color:#dcc4bf}
 #pit{position:relative;overflow:hidden}#win{position:absolute;left:50%;top:0;transform-origin:0 0;overflow:hidden;border-radius:12px;box-shadow:0 12px 50px rgba(0,0,0,.45);background:#fbf3ec}
 #top{position:absolute;top:10px;display:flex;align-items:center;gap:8px;z-index:5}#scroll{position:absolute;top:62px;overflow:auto;scrollbar-width:thin;z-index:1;transition:left .35s,width .35s}
-#hero{position:absolute;z-index:2;font-size:27px;font-weight:600;text-align:center;white-space:nowrap;padding:6px 0;line-height:1.5;border-radius:18px;background:var(--panel2);border:1px solid var(--line)}
+#hero{backdrop-filter:blur(12px);position:absolute;z-index:2;font-size:27px;font-weight:600;text-align:center;white-space:nowrap;padding:6px 0;line-height:1.5;border-radius:18px;background:var(--panel2);border:1px solid var(--line)}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}#bg,#lh{position:absolute;inset:0;overflow:hidden}#lh{pointer-events:none;z-index:2}
 #away{position:absolute;inset:0;z-index:9;background:#20303d;color:#dfeaf0;display:none;place-content:center;justify-items:center;gap:12px;text-align:center;padding:24px}#away.on{display:grid}#away button{padding:8px 20px;border-radius:9px;border:1px solid #6c8596;background:#33495a;color:inherit;font:inherit}
 /*CSS*/
@@ -23,23 +23,22 @@ html,body{height:100%;margin:0}body{background:#3a2a31;color:#fbeee4;font:15px/1
 <div id="bg"></div><div class="xm-veil" id="veil"></div>
 <div id="scroll"><div class="xm-msgs" id="msgs" aria-live="polite"></div></div>
 <div id="hero">我们要做什么？</div><div id="lh"></div>
-<div class="xm-in" id="in"><svg class="bow" viewBox="0 0 34 34"><use href="#bow"/></svg><form id="f"><input id="q" placeholder="使用 ChatGPT 工作" aria-label="消息" autocomplete="off"><div class="r"><span>＋</span><span>帮我批准</span><button class="go" id="go" aria-label="发送"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 14V3M3 7.5L8 2.5l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></form></div>
+<div class="xm-in" id="in"><svg class="xm-snow" id="snowcap"></svg><form id="f"><input id="q" placeholder="使用 ChatGPT 工作" aria-label="消息" autocomplete="off"><div class="r"><span>＋</span><span>帮我批准</span><button class="go" id="go" aria-label="发送"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 14V3M3 7.5L8 2.5l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></form></div>
 <div id="top"><button class="xm-ic" id="sb" aria-label="收起或打开侧边栏"><svg viewBox="0 0 18 18"><path d="M2 4a2 2 0 012-2h10a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2zM7 2v14" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div class="xm-seg"><button>聊天</button><button class="on">工作</button></div><button class="xm-ic" id="rb" aria-label="打开右侧面板"><svg viewBox="0 0 18 18"><path d="M2 4a2 2 0 012-2h10a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2zM11 2v14" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
-<aside class="xm-side" id="side"><svg class="xm-swag" viewBox="0 0 265 96" id="swag"></svg><div class="xm-body" id="nav"></div></aside>
+<aside class="xm-side" id="side"><div class="xm-body" id="nav"></div></aside>
 <div class="xm-right" id="right" hidden>右侧面板打开时，剩下的宽度变窄，她会跟着换位置。</div>
 <canvas id="fx"></canvas><div id="away"><b>你在别的软件里</b><span id="aw"></span><button id="bk">切回 ChatGPT</button></div>
 </div></div>
-<svg width="0" height="0" style="position:absolute"><defs>
-<symbol id="bow" viewBox="0 0 34 34"><path d="M16 19l-6 12 5-2 2 4 2-13zM18 19l6 12-5-2-2 4-2-13z" fill="currentColor" opacity=".8"/><path d="M17 16C12 7 4 6 3 9s1 11 3 12 8-1 11-5zM17 16c5-9 13-10 14-7s-1 11-3 12-8-1-11-5z" fill="currentColor"/><path d="M6 11c3 1 6 3 9 5M28 11c-3 1-6 3-9 5" stroke="#fff" stroke-opacity=".45" stroke-width="1.2" fill="none"/><rect x="13.500" y="12.500" width="7" height="7.500" rx="3" fill="currentColor"/><rect x="13.500" y="12.500" width="7" height="7.500" rx="3" fill="#fff" fill-opacity=".22"/></symbol>
-</defs></svg>
 <script>
 /*SRC*/
 {
 const $=i=>document.getElementById(i),R=Math.random,win=$('win'),NAME={window:'窗台',desk:'电脑前',table:'趴在桌上看你',input:'趴在输入框上看你',small:'输入框角上等你',null:'没露面'};
-const I={pen:'M3 13l-.5 3 3-.5L15 6l-2.500-2.500zM11 5l2.500 2.500',lib:'M3 3h3v12H3zM7.500 3h3v12h-3zM12 4l3-.7 2 11.500-3 .7z',plug:'M9 2a7 7 0 100 14A7 7 0 009 2zM6 9l2 2 4-4',more:'M4 4h3.500v3.500H4zM10.500 4H14v3.500h-3.500zM4 10.500h3.500V14H4zM10.500 10.500H14V14h-3.500z',gift:'M3 8h12v7H3zM2 5.500h14V8H2zM9 5.500V15M9 5.500C7 1.500 3.500 2.500 5 5.500M9 5.500c2-4 5.500-3 4 0'};
+const I={pen:'M3 13l-.5 3 3-.5L15 6l-2.500-2.500zM11 5l2.500 2.500',lib:'M3 3h3v12H3zM7.500 3h3v12h-3zM12 4l3-.7 2 11.500-3 .7z',plug:'M9 2a7 7 0 100 14A7 7 0 009 2zM6 9l2 2 4-4',more:'M4 4h3.500v3.500H4zM10.500 4H14v3.500h-3.500zM4 10.500h3.500V14H4zM10.500 10.500H14V14h-3.500z',fold:'M2 5a1.500 1.500 0 011.500-1.500h3L8.500 5.500h6A1.500 1.500 0 0116 7v6a1.500 1.500 0 01-1.500 1.500h-11A1.500 1.500 0 012 13z'};
 const ic=k=>`<svg viewBox="0 0 18 18"><path d="${I[k]}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
-$('nav').innerHTML='<div class="xm-brand">ChatGPT</div>'+[['pen','新聊天',1],['lib','资料库'],['plug','插件'],['more','更多']].map(([k,n,o])=>`<button class="xm-row${o?' on':''}"${o?' id="new"':''}>${ic(k)}<span>${n}</span>${o?'<svg class="bow" viewBox="0 0 34 34"><use href="#bow"/></svg>':''}</button>`).join('')+'<div class="xm-cap">项目</div>'+['圣诞主题','雪花动画','黑胶播放器'].map((n,i)=>`<button class="xm-row">${ic('gift')}<span>${n}</span></button>`+(i?'':'<button class="xm-row xm-sub">窗台动画</button><button class="xm-row xm-sub">侧边栏配色</button>')).join('')+'<div class="xm-card"><div style="display:flex;justify-content:space-between"><b>开始使用</b><span>2/6</span></div><div class="xm-bar"><i></i></div></div><div class="xm-me"><span>K</span>Kai</div>';
-{let s='',P=[[-4,16,66,14],[66,14,136,14],[136,14,206,14],[206,14,270,18]];for(const[a,b,c,d]of P){const m=(a+c)/2;s+=`<path d="M${a} ${b}Q${m} ${b+62} ${c} ${d}Q${m} ${b+34} ${a} ${b}" fill="var(--tulle)" opacity=".62"/><path d="M${a} ${b}Q${m} ${b+62} ${c} ${d}" fill="none" stroke="var(--line)" stroke-width=".8" opacity=".7"/>`;for(let i=1;i<14;i++){const t=i/14,x=(1-t)**2*a+2*t*(1-t)*m+t*t*c,y=(1-t)**2*b+2*t*(1-t)*(b+46)+t*t*d;s+=i%3?`<circle cx="${x}" cy="${y}" r="1.700" fill="#fffaf2" stroke="var(--line)" stroke-width=".5"/>`:`<circle class="b" cx="${x}" cy="${y+3}" r="2.600"/>`}}for(const x of[66,136,206])s+=`<svg x="${x-15}" y="1" width="30" height="30" color="#d98a97"><use href="#bow"/></svg>`;$('swag').innerHTML=s}
+$('nav').innerHTML='<div class="xm-brand">ChatGPT</div>'+[['pen','新聊天',1],['lib','资料库'],['plug','插件'],['more','更多']].map(([k,n,o])=>`<button class="xm-row${o?' on':''}"${o?' id="new"':''}>${ic(k)}<span>${n}</span></button>`).join('')+'<div class="xm-cap">项目</div>'+['圣诞主题','雪花动画','黑胶播放器'].map((n,i)=>`<button class="xm-row">${ic('fold')}<span>${n}</span></button>`+(i?'':'<button class="xm-row xm-sub">窗台动画</button><button class="xm-row xm-sub">侧边栏配色</button>')).join('')+'<div class="xm-card"><div style="display:flex;justify-content:space-between"><b>开始使用</b><span id="pn">2/6</span></div><div id="pd"></div></div><div class="xm-me"><span>K</span>Kai</div>';
+let done=2;const prog=()=>{$('pn').textContent=done+'/6';$('pd').innerHTML=dragonBar(done/6,207)};prog();document.querySelector('.xm-card').onclick=()=>{done=(done+1)%7;prog()};   // 试玩：点一下长一截
+function snowcap(w){const W=w-24;let x=0,t='M0 13',b='',i=0;const up=[7,4,8,5,3,7,6],lo=[16,20,15,23,17,14,19],st=[54,76,46,88,62,70,50];t='M0 14C2 8 8 7 14 7';x=14;while(x<W-60){const s=Math.min(st[i%7],W-14-x);t+=`q${s/2} ${up[i%7]-9} ${s} 0`;x+=s;i++}t+=`L${W-14} 7C${W-6} 7 ${W-1} 9 ${W} 14`;x=W;i=0;while(x>40){const s=Math.min(st[(i+3)%7]*.62,x);b+=`q${-s/2} ${lo[i%7]-9} ${-s} 0`;x-=s;i++}
+$('snowcap').innerHTML=`<path d="${t}${b}L0 14z" fill="var(--snow2)" transform="translate(0 1.500)"/><path d="${t}${b}L0 14z" fill="var(--snow)"/>`}
 // —— 窗口与布局 ——
 let S={W:1440,H:900,side:true,right:false,fit:false},home=true,l,last=null;
 const stage=new Stage($('bg'),window.ASSETS||'../assets/');stage.mount($('lh'),$('fx'));
@@ -52,8 +51,8 @@ function relayout(){const pr=$('pit').getBoundingClientRect(),pw=pr.width-12,ph=
  const side=S.side?265:0,right=S.right?300:0;l=layout({W:S.W,H:S.H,side,right,home});stage.place(l);
  $('side').classList.toggle('shut',!S.side);$('right').hidden=!S.right;
  px($('in'),{left:l.composer.x,top:l.composer.y,width:l.composer.w,height:l.composer.h});
- px($('top'),{left:side+14});$('top').style.right=right+14+'px';$('top').style.justifyContent='space-between';
- const v=$('veil'),e=l.text.x+l.text.w;v.style.opacity=home?0:1;if(l.tier==='small'){v.style.width='100%';v.style.background='rgba(var(--veil),.88)'}else{v.style.width=e+46+'px';v.style.background=`linear-gradient(90deg,rgba(var(--veil),.90) 0,rgba(var(--veil),.86) ${Math.round(100*(e-26)/(e+46))}%,rgba(var(--veil),0) 100%)`}
+ px($('top'),{left:side+14});snowcap(l.composer.w);$('top').style.right=right+14+'px';$('top').style.justifyContent='space-between';
+ $('veil').style.cssText=`width:100%;opacity:${home?0:1};background:rgba(var(--veil),${l.tier==='small'?.45:0})`;
  const foot=brain&&brain.waiting&&l.tier==='small'?l.lean.h*.8:0;px($('scroll'),{left:l.text.x-4,width:l.text.w+8,height:l.composer.y-62-22-foot});
  const hw=250;px($('hero'),{left:side+l.main/2-hw/2,width:hw,top:l.composer.y-78});
  $('w').value=S.W;$('wv').textContent=`${S.W}×${S.H}，剩 ${l.main}`;act(false);if(stick)toEnd()}
