@@ -46,7 +46,7 @@ with sync_playwright() as p:
                             if hi:ck(not hit(hi,[x-(b0[2]-b0[0])*.22,b0[1],x+(b0[2]-b0[0])*.22,b0[3]],4),f'{t}：问候语压到她');ck(not hit(hi,comp,2) and hi[0]>=pane[0] and hi[2]<=pane[2],f'{t}：问候语压到输入框或出界')
                             ck(g.evaluate("([x,y])=>!!__xm.w.under({target:document.elementFromPoint(x,y),clientX:x,clientY:y,isTrusted:true})",[x,y]),f'{t}：点不到她')
     # —— 没有白块盖住房间；输入框四角是圆的 ——
-    g.set_viewport_size({'width':1408,'height':798});g.evaluate("()=>{mock.side(true);mock.right(false)}");OWN='[data-composer-surface-variant],[data-composer-utility-rail],[data-content-search-unit-key],[data-turn-disclosure-button],[class*=GreetingRegion] .inline-block,header button,.xm-cap'
+    g.set_viewport_size({'width':1408,'height':798});g.evaluate("()=>{mock.side(true);mock.right(false)}");OWN='[data-composer-surface-variant],[data-composer-utility-rail],[data-content-search-unit-key],[data-turn-disclosure-button],.turn-action-controls,[class*=GreetingRegion] .inline-block,header button,.xm-cap'
     px=lambda:np.array(Image.open(io.BytesIO(g.screenshot())).convert('RGB')).astype(int)
     for th in('light','dark'):
         for kind,page in(('work','home'),('work','chat'),('chat','home'),('chat','chat')):
@@ -55,6 +55,16 @@ with sync_playwright() as p:
             for x0,y0,x1,y1 in g.evaluate("q=>[...document.querySelectorAll(q)].map(e=>{const b=e.getBoundingClientRect();return[b.x,b.y,b.right,b.bottom].map(Math.round)})",OWN):m[max(0,y0-30):y1+45,max(0,x0-32):x1+32]=0   # 自己的底和它的影子
             d=np.abs(a-c).max(2);k=float((d[m]>18).mean());ck(m.sum()>2e5,'能比的地方太少');ck(k<.02,f'{th} {kind}-{page}：房间被盖住了 {k:.0%}')
             q=g.evaluate(BOX,'[data-composer-surface-variant]');r=g.evaluate(BOX,'[data-composer-utility-rail]') or q;X=int(q[0]);Y=int(r[3]);corner=a[Y-4:Y-1,X+1:X+4].mean((0,1));inside=a[Y-22:Y-18,X+8:X+12].mean((0,1));ck(np.abs(corner-inside).max()>6,f'{th} {kind}-{page}：输入框左下角是方的')
+    # —— 换页面时逐帧看：欢迎语、输入框、房间、消息都要一次到位，不能先画错再跳 ——
+    g.evaluate("()=>{const R=q=>{const e=[...document.querySelectorAll(q)].find(e=>e.offsetWidth);if(!e)return'';const b=e.getBoundingClientRect();return[b.x,b.y,b.width].map(Math.round).join()};window.rec=async f=>{const o=[];f();for(let i=0;i<50;i++){await new Promise(requestAnimationFrame);o.push([R('[class*=GreetingRegion] .inline-block'),R('[data-composer-surface-variant]'),R('.st-room'),R('[data-user-message-bubble]'),__xm.w.at,document.querySelectorAll('.xm-cap').length])}return o}}")
+    for kind in('work','chat'):
+        for W in(1408,1920,1000):
+            g.set_viewport_size({'width':W,'height':798});mock({'kind':kind,'page':'chat','busy':False,'turns':2,'id':'a'});g.evaluate("()=>{__xm.w.want='window'}");w(900)
+            for name,js in(('聊天→新聊天',"()=>rec(()=>mock.set({page:'home'}))"),('发第一句',"()=>rec(()=>mock.set({page:'chat',turns:1,busy:true,id:'n'}))"),('中间空一下',"()=>rec(()=>{mock.set({page:'other'});setTimeout(()=>mock.set({page:'home',busy:false}),120)})")):
+                fr=g.evaluate(js)
+                for k,what in enumerate(('欢迎语','输入框','房间','消息','她','积雪')):
+                    v=[f[k] for f in fr if f[k] not in('',0)];ck(len(set(map(str,v)))<=1,f'{kind} {W} {name}：{what}跳了 {list(dict.fromkeys(map(str,v)))[:4]}')
+    g.set_viewport_size({'width':1408,'height':798});mock({'busy':False})
     # —— 资料库、插件这些页：从顶上到页头到下面是一个颜色，没有接缝 ——
     for th in('light','dark'):
         for side in(True,False):
@@ -79,12 +89,13 @@ with sync_playwright() as p:
         # —— 她的元素被重画掉，会补上；字看得清 ——
         ck(g.evaluate("()=>document.querySelector('.xm-drag')?.dataset.k")=='0.170','卡片里的长龙不对');ck(g.evaluate("()=>document.querySelectorAll('.xm-cap path').length")==2,'输入框没有积雪');mock({'turns':3});w(500);ck(g.evaluate("()=>document.querySelectorAll('.xm-cap').length")==1,'重画以后积雪没补上')
         for th in('light','dark'):
-            g.evaluate("t=>mock.theme(t)",th);w(1600);R=g.evaluate("()=>[...document.querySelectorAll('[data-turn-key] [data-content-search-unit-key]:not([data-local-conversation-user-anchor]),[data-chatgpt-assistant-response],[data-user-message-bubble],[data-turn-disclosure-button],.nav button')].map(e=>{const b=e.getBoundingClientRect();return{n:e.textContent.slice(0,6),b:[b.x+6,b.y+4,b.right-6,b.bottom-4],c:getComputedStyle(e).color.match(/[\\d.]+/g).slice(0,3).map(Number)}}).filter(o=>o.b[1]>50&&o.b[3]<680)")
+            g.evaluate("t=>mock.theme(t)",th);w(1600);R=g.evaluate("()=>[...document.querySelectorAll('[data-turn-key] [data-content-search-unit-key]:not([data-local-conversation-user-anchor],:has([data-user-message-bubble])),[data-chatgpt-assistant-response],[data-user-message-bubble],[data-turn-disclosure-button],.turn-action-controls>div,.nav button')].map(e=>{const b=e.getBoundingClientRect();return{n:e.textContent.slice(0,6),b:[b.x+6,b.y+4,b.right-6,b.bottom-4],c:getComputedStyle(e).color.match(/[\\d.]+/g).slice(0,3).map(Number)}}).filter(o=>o.b[1]>50&&o.b[3]<680)")
             if shot:g.screenshot(path=f'{shot}-{kind}-{th}.png')
             g.add_style_tag(content='.hid [data-content-search-unit-key],.hid [data-content-search-unit-key] *,.hid [data-turn-key] *,.hid .nav button{-webkit-text-fill-color:transparent!important}');g.evaluate("()=>document.body.classList.add('hid')");w(200);im=np.array(Image.open(io.BytesIO(g.screenshot())).convert('RGB'));g.evaluate("()=>document.body.classList.remove('hid')")
             for o in R:
                 x0,y0,x1,y1=[int(v) for v in o['b']];z=lum(im[y0:y1,x0:x1]);c=lum(o['c']);v=(np.maximum(z,c)+.05)/(np.minimum(z,c)+.05);k=float(np.percentile(v,2));ck(k>=4.5,f"{kind} {th} “{o['n']}”看不清，对比度 {k:.1f}")
         bad[n0:]=[f'[{kind}] {m}' for m in bad[n0:]]
+    ck(g.evaluate("()=>[...document.querySelectorAll('[data-content-search-unit-key]')].filter(e=>e.querySelector('[data-user-message-bubble]')).every(e=>/, 0\\)$/.test(getComputedStyle(e).backgroundColor))"),'你发的那句外面多了一层白底')
     # —— 换新的时，旧的要停干净，不能两份一起跑 ——
     g.evaluate("()=>{const o=__xm.w;window.leak=0;o.tick=()=>{window.leak++}}");g.evaluate(B['code']);start(NOMEM);w(1000);ck(g.evaluate("()=>window.leak")==0,'换新以后旧的还在跑');ck(g.evaluate("()=>document.querySelectorAll('#xm-root').length+document.querySelectorAll('#xm-fx').length+document.querySelectorAll('#xm-css').length")==3,'换新以后有两份')
     g.evaluate("()=>{const o=__xm.w;document.getElementById('xm-root').remove();window.leak=0;setTimeout(()=>{o.tick=()=>{window.leak++}},700)}");w(1500);ck(g.evaluate("()=>window.leak")==0,'自己的层没了还在跑');start(NOMEM);w(600)

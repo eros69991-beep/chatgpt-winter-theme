@@ -31,13 +31,13 @@ html[data-xm] [data-thread-composer-backdrop=true]{padding-inline:0!important}
 html[data-xm] [data-composer-voice-start],html[data-xm] [data-xm-send]{background:var(--wine)!important;color:#fff!important}
 html[data-xm] :is([data-thread-scroll-footer=true],[data-composer-placement=home]){--thread-content-max-width:var(--xm-cw)!important}
 /* 新聊天页：输入框放到最下面，不挡她 */
-html[data-xm-page=home] :is([data-codex-composer-root],[data-chatgpt-composer])[data-composer-placement=home]{position:fixed;bottom:22px;left:var(--xm-cx);margin:0;width:var(--xm-cw);max-width:none;z-index:5}
+html[data-xm] :is([data-codex-composer-root],[data-chatgpt-composer])[data-composer-placement=home]{position:fixed;bottom:16px;transition:none!important;animation:none!important;left:var(--xm-cx);margin:0;width:var(--xm-cw);max-width:none;z-index:5}
 /* “我们要做什么？”：放在输入框左上方。那里是床，不碰她，也不碰礼物 */
-html[data-xm-page=home] [class*=GreetingRegion]{position:fixed!important;left:var(--xm-cx);bottom:calc(100vh - var(--xm-top) + 20px)!important;margin:0!important;padding:0!important;z-index:4;pointer-events:none}
-html[data-xm-page=home] [class*=GreetingRegion] :is(div,h1){margin:0!important;padding:0!important;text-align:left!important;justify-content:flex-start!important}
-html[data-xm-page=home] [class*=GreetingRegion] .heading-xl>.inline-block{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:7px 20px!important;box-shadow:0 6px 18px var(--shadow);max-width:none!important;width:max-content!important}
-html[data-xm-page=home] [class*=GreetingRegion]{width:min(var(--xm-cw),640px)}html[data-xm-page=home] [class*=GreetingRegion] h1{white-space:nowrap!important}
-html[data-xm-page=home] [class*=GreetingRegion] h1{font-size:22px!important;line-height:1.4!important;font-weight:650!important;color:var(--ink)!important}
+html[data-xm] [class*=GreetingRegion]{position:fixed!important;transform:none!important;transition:none!important;left:var(--xm-cx);bottom:calc(100vh - var(--xm-top) + 20px)!important;margin:0!important;padding:0!important;z-index:4;pointer-events:none}
+html[data-xm] [class*=GreetingRegion] :is(div,h1){margin:0!important;padding:0!important;text-align:left!important;justify-content:flex-start!important}
+html[data-xm] [class*=GreetingRegion] .heading-xl>.inline-block{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:7px 20px!important;box-shadow:0 6px 18px var(--shadow);max-width:none!important;width:max-content!important}
+html[data-xm] [class*=GreetingRegion]{width:min(var(--xm-cw),640px)}html[data-xm] [class*=GreetingRegion] h1{white-space:nowrap!important}
+html[data-xm] [class*=GreetingRegion] h1{font-size:22px!important;line-height:1.4!important;font-weight:650!important;color:var(--ink)!important}
 /* 顶栏：图标垫个底，不然融进房间里 */
 html[data-xm] :is([data-app-shell-header-slot=end],[data-app-shell-main-titlebar]) button{background:var(--panel2)!important;border-radius:999px!important;box-shadow:0 0 0 1px var(--line)!important;color:var(--ink)!important}
 html[data-xm-side=shut] [data-app-shell-header-slot=start] button{background:var(--panel2)!important;border-radius:999px!important;box-shadow:0 0 0 1px var(--line)!important}
@@ -54,12 +54,13 @@ html[data-xm] aside :is(h2,h2 *,h2~* button,[data-sidebar-list-empty]){color:var
 html[data-xm] aside section.rounded-2xl{background:var(--panel2)!important}
 .xm-drag{display:block;padding:0 14px 8px;pointer-events:none}.xm-drag .xm-dragon{display:block;width:100%;height:auto;margin:0;overflow:visible}
 /* 聊天：靠左一列，一句一个气泡 */
-html[data-xm-page=chat] [data-thread-find-target=conversation]{--thread-content-max-width:var(--xm-tw)!important;width:var(--xm-tw)!important;max-width:none!important;margin-left:var(--xm-dx,0px)!important;margin-right:0!important;align-self:flex-start!important}
-html[data-xm-page=chat] [data-virtualized-turn],html[data-xm-page=chat] [data-chatgpt-conversation-turn],html[data-xm-page=chat] [data-turn-key]{width:100%!important;max-width:none!important;margin-inline:0!important;padding-inline:0!important}
-html[data-xm] :is([data-turn-key] [data-content-search-unit-key]:not([data-local-conversation-user-anchor]),[data-chatgpt-assistant-response]:not([hidden])){background:var(--panel2);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:9px 14px 5px}
+html[data-xm] [data-thread-find-target=conversation]{--thread-content-max-width:var(--xm-tw)!important;width:var(--xm-tw)!important;max-width:none!important;margin-left:var(--xm-dx,0px)!important;margin-right:0!important;align-self:flex-start!important}
+html[data-xm] [data-virtualized-turn],html[data-xm] [data-chatgpt-conversation-turn],html[data-xm] [data-turn-key]{width:100%!important;max-width:none!important;margin-inline:0!important;padding-inline:0!important}
+html[data-xm] :is([data-turn-key] [data-content-search-unit-key]:not([data-local-conversation-user-anchor],:has([data-user-message-bubble])),[data-chatgpt-assistant-response]:not([hidden])){background:var(--panel2);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:9px 14px 5px}
 html[data-xm] [data-content-search-unit-key]{color:var(--ink)}
 /* “用时几秒”、正在干活的步骤：也垫底 */
 html[data-xm] [data-turn-disclosure-button]{background:var(--panel2)!important;border-radius:999px!important;padding:2px 10px!important;margin-left:0!important;height:auto!important;color:var(--dim)!important;box-shadow:0 0 0 1px var(--line)}
+html[data-xm] .turn-action-controls{margin-left:4px}html[data-xm] .turn-action-controls>div{background:var(--panel2);border-radius:999px;box-shadow:0 0 0 1px var(--line)}html[data-xm] .turn-action-controls button,html[data-xm] .turn-action-controls button *{color:var(--ink)!important}html[data-xm] [data-content-search-unit-key] .turn-action-controls>div{background:none;box-shadow:none}
 html[data-xm] [data-turn-activity-window] [data-transcript-key]:not(:has([data-content-search-unit-key])):not(:empty)>*{background:var(--panel2);border-radius:12px;padding:6px 12px;width:fit-content;max-width:100%;color:var(--ink)}
 html[data-xm] [data-user-message-bubble]{background:linear-gradient(var(--wine),var(--wine2))!important;color:#fff!important;border-radius:16px 16px 4px 16px!important}
 html[data-xm] [data-user-message-bubble] *{color:#fff!important}html[data-xm] [data-user-message-bubble] :is(code,[class*=nline-code],[class*=nlineCode]){background:rgba(255,255,255,.2)!important;border-color:transparent!important}
