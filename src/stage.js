@@ -1,0 +1,28 @@
+// 房间和她。只管摆放、瞬移、淡入淡出。
+class Stage {
+  constructor(root, base) {
+    this.root = root; this.base = base; this.shown = undefined; this.tm = 0;
+    root.innerHTML = `<div class="st-room">${this._pair('room')}<i class="st-glow"></i>${['window', 'desk', 'table'].map(p => `<div class="st-who" data-p="${p}">${this._pair(p)}</div>`).join('')}</div>`;
+    this.room = root.firstChild; this.lean = document.createElement('div'); this.lean.className = 'st-who st-lean'; this.lean.dataset.p = 'input'; this.lean.innerHTML = this._pair('lean');
+    this.still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  }
+  _pair(n) { return `<img class="dy" src="${this.base}${n}-day.webp" alt=""><img class="nt" src="${this.base}${n}-night.webp" alt="">`; }
+  mount(leanHost, fxCanvas) { leanHost.append(this.lean); this.fx = new SnowBurst(fxCanvas); }
+  el(p) { return p === 'input' || p === 'small' ? this.lean : this.room.querySelector(`[data-p=${p}]`); }
+  place(l) {
+    this.l = l; const px = (e, b) => { for (const [k, v] of [['left', b.x], ['top', b.y], ['width', b.w], ['height', b.h]]) if (v !== undefined) e.style[k] = v + 'px'; };
+    this.room.style.width = l.room.w + 'px'; this.room.style.height = l.room.h + 'px'; this.room.style.transform = `translate(${l.room.x}px,${l.room.y}px)`;
+    for (const p of ['window', 'desk', 'table']) { const s = SPOT[p]; px(this.el(p), { x: s.x * l.room.w, y: s.y * l.room.h, w: s.w * l.room.w }); }
+    px(this.lean, l.lean);
+  }
+  _mid(p) { const b = this.l.box(p), h = b.h || b.w * 1.15; return [b.x + b.w / 2, b.y + h / 2, Math.max(b.w, h) * .5]; }
+  // burst=false：拖窗口时换姿势，只淡入淡出
+  show(p, burst = true) {
+    if (p === this.shown) return; const from = this.shown; this.shown = p; clearTimeout(this.tm);
+    const off = () => { this.root.parentNode.querySelectorAll('.st-who').forEach(e => e.classList.remove('on')); }, on = () => p && this.el(p).classList.add('on');
+    if (!burst || this.still || !this.fx) { off(); on(); return; }
+    if (from) this.fx.burst(...this._mid(from));
+    this.tm = setTimeout(() => { off(); this.tm = setTimeout(() => { if (p) this.fx.burst(...this._mid(p)); this.tm = setTimeout(on, 130); }, 170); }, from ? 130 : 0);
+  }
+}
+if (typeof module !== 'undefined') module.exports = { Stage };

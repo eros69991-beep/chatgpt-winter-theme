@@ -1,0 +1,7 @@
+.st-room{position:absolute;left:0;top:0;transition:transform .45s cubic-bezier(.3,.7,.2,1)}.nomove .st-room{transition:none}
+.st-room>img{position:absolute;inset:0;width:100%;height:100%;transition:opacity 1.2s}
+.st-who{position:absolute;opacity:0;transition:opacity .16s;pointer-events:none}.st-who.on{opacity:1}.st-who img{width:100%;display:block;transition:opacity 1.2s}.st-who .nt{position:absolute;inset:0}
+.st-lean{overflow:hidden;z-index:2}
+.nt{opacity:0}[data-t=night] .nt{opacity:1}[data-t=night] .st-who .dy{opacity:0}
+.st-glow{position:absolute;left:27%;top:48%;width:27%;height:44%;background:radial-gradient(closest-side,rgba(255,150,70,.42),transparent);mix-blend-mode:screen;opacity:.22;animation:stg 1.7s ease-in-out infinite alternate}[data-t=night] .st-glow{opacity:.75}
+@keyframes stg{0%{transform:scale(1)}35%{transform:scale(1.05)}60%{transform:scale(.98)}100%{transform:scale(1.07)}}
