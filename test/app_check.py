@@ -99,7 +99,7 @@ with sync_playwright() as p:
         # —— 她的元素被重画掉，会补上；字看得清 ——
         ck(g.evaluate("()=>document.querySelector('.xm-drag')?.dataset.k")=='0.170','卡片里的长龙不对');ck(g.evaluate("()=>document.querySelectorAll('.xm-cap path').length")==2,'输入框没有积雪');mock({'turns':3});w(500);ck(g.evaluate("()=>document.querySelectorAll('.xm-cap').length")==1,'重画以后积雪没补上')
         for th in('light','dark'):
-            g.evaluate("t=>mock.theme(t)",th);w(1600);R=g.evaluate("()=>[...document.querySelectorAll('[data-turn-key] [data-content-search-unit-key]:not([data-local-conversation-user-anchor],:has([data-user-message-bubble])),[data-chatgpt-assistant-response],[data-user-message-bubble],[data-turn-disclosure-button],.turn-action-controls>div,.nav button')].map(e=>{const b=e.getBoundingClientRect();return{n:e.textContent.slice(0,6),b:[b.x+6,b.y+4,b.right-6,b.bottom-4],c:getComputedStyle(e).color.match(/[\\d.]+/g).slice(0,3).map(Number)}}).filter(o=>o.b[1]>50&&o.b[3]<680)")
+            g.evaluate("t=>mock.theme(t)",th);w(1600);R=g.evaluate("()=>[...document.querySelectorAll('[data-turn-key] [data-content-search-unit-key]:not([data-local-conversation-user-anchor],:has([data-user-message-bubble])),[data-chatgpt-assistant-response],[data-user-message-bubble],[data-turn-disclosure-button],.turn-action-controls>div,.nav button')].map(e=>{const b=e.getBoundingClientRect();const low=e.querySelector('.turn-action-controls')?parseFloat(getComputedStyle(e,'::before').bottom):0;return{n:e.textContent.slice(0,6),b:[b.x+6,b.y+4,b.right-6,b.bottom-low-4],c:getComputedStyle(e).color.match(/[\\d.]+/g).slice(0,3).map(Number)}}).filter(o=>o.b[1]>50&&o.b[3]<680)")
             if shot:g.screenshot(path=f'{shot}-{kind}-{th}.png')
             g.add_style_tag(content='.hid [data-content-search-unit-key],.hid [data-content-search-unit-key] *,.hid [data-turn-key] *,.hid .nav button{-webkit-text-fill-color:transparent!important}');g.evaluate("()=>document.body.classList.add('hid')");w(200);im=np.array(Image.open(io.BytesIO(g.screenshot())).convert('RGB'));g.evaluate("()=>document.body.classList.remove('hid')")
             for o in R:
@@ -131,7 +131,7 @@ with sync_playwright() as p:
             ck(z['icon']>=z['end']+4 and z['low']<=z['box']+1,f'{t}：图标没在气泡下面 {z}')
             if shot and say in('short','code'):g.screenshot(path=f'{shot}/bubble-{kind}-{say}.png')
     mock({'say':'long'})
-    # —— 三个开关：点水晶球打开，每个都管用，记得住，关掉主题后还打得开 ——
+    # —— 四个开关：点水晶球打开，每个都管用，记得住，关掉主题后还打得开 ——
     if not Q:
         g.set_viewport_size({'width':1408,'height':798});g.evaluate("()=>{mock.theme('light');mock.side(true);mock.right(false);mock.set({kind:'work',page:'chat',busy:false,ask:false,ended:'done',turns:1,id:'a'})}");start(NOMEM);w(1500)
         mid=lambda q:g.evaluate("q=>{const b=document.querySelector(q).getBoundingClientRect();return[b.x+b.width/2,b.y+b.height*.4]}",q);menu=lambda:g.evaluate("()=>!document.querySelector('.xm-menu').hidden");corner=lambda:g.evaluate("()=>!document.querySelector('.xm-corner').hidden")
@@ -140,17 +140,34 @@ with sync_playwright() as p:
         globe();w(200);ck(menu(),'点水晶球没打开');B4=g.evaluate("()=>{const b=document.querySelector('.xm-menu').getBoundingClientRect();return b.x>=0&&b.y>=0&&b.right<=innerWidth&&b.bottom<=innerHeight}");ck(B4,'菜单出界了')
         globe();w(200);ck(not menu(),'再点水晶球没关上');globe();w(200);g.keyboard.press('Escape');ck(not menu(),'按 Esc 没关上');globe();w(200);g.mouse.click(900,150);w(200);ck(not menu(),'点别处没关上')
         globe();w(200);row('dim');w(700);ck(g.evaluate("()=>getComputedStyle(document.getElementById('xm-dim')).opacity")=='0.72','房间没调淡');ck(menu(),'拨完菜单不该自己关');row('dim');w(700);ck(g.evaluate("()=>getComputedStyle(document.getElementById('xm-dim')).opacity")=='0','房间没恢复')
-        row('stay');w(200);ck(mem()=={'theme':True,'stay':True,'dim':False},f'没记住 {mem()}');g.keyboard.press('Escape')
+        row('stay');w(200);ck(mem()=={'theme':True,'stay':True,'dim':False,'wide':False},f'没记住 {mem()}');g.keyboard.press('Escape')
         g.mouse.click(*g.evaluate("()=>{const b=document.querySelector('.st-who.on').getBoundingClientRect();return[b.x+b.width*.38,b.y+b.height*.2]}"));w(900);ck(st()['at']=='window','说好待在窗台，点她还是过来了')
         g.evaluate("()=>{__xm.w.want='desk';__xm.w.tick()}");w(700);ck(st()['at']=='window','说好待在窗台，还是去了电脑前');g.evaluate("()=>{__xm.w.want='window'}");mock({'ask':True});w(1200);ck(st()['at']=='window','说好待在窗台，要确认时还是过来了');mock({'ask':False});w(700)
         globe();w(200);row('stay');w(200);row('theme');w(400);ck(g.evaluate("()=>!document.querySelector('#xm-root,#xm-css,#xm-vars,.xm-cap,.xm-drag')&&!document.documentElement.dataset.xm"),'关掉主题没恢复原版');ck(corner() and not menu(),'关掉主题以后没有雪花键');ck(g.evaluate("()=>__xm.ok()") and g.evaluate("()=>__xm.status().theme")=='off','关掉以后会被当成掉了又贴回来')
         r=g.evaluate("()=>{const a=document.querySelector('.xm-corner').getBoundingClientRect(),b=document.querySelector('[data-app-shell-header-slot=end]').getBoundingClientRect();return a.right<=b.left&&a.x>0}");ck(r,'雪花键压到 ChatGPT 的按钮')
-        g.click('.xm-corner');w(200);ck(menu(),'点雪花键没打开');ck(g.evaluate("()=>[...document.querySelectorAll('.xm-menu button')].map(b=>b.disabled).join()")=='false,true,true','主题关着，另外两个应该是灰的')
+        g.click('.xm-corner');w(200);ck(menu(),'点雪花键没打开');ck(g.evaluate("()=>[...document.querySelectorAll('.xm-menu button')].map(b=>b.disabled).join()")=='false,true,true,true','主题关着，其他几个应该是灰的')
         if shot:g.screenshot(path=f'{shot}-off.png')
         saved=g.evaluate("()=>JSON.stringify(__xm.status().mem)");start(saved);w(500);ck(corner() and g.evaluate("()=>!document.getElementById('xm-root')"),'重开以后没记住主题是关着的')
         g.click('.xm-corner');w(200);row('theme');w(1500);ck(st()['at']=='window' and not corner(),'重新打开主题没回来');globe();w(300);
         if shot:g.screenshot(path=f'{shot}-menu.png')
         g.keyboard.press('Escape');g.set_viewport_size({'width':700,'height':798});w(900);ck(corner()==(not g.evaluate("()=>__xm.w._globeShows()")),'看不到水晶球时该有雪花键');g.set_viewport_size({'width':1408,'height':798});w(900)
+    # —— 宽栏：聊天列放宽、不出界，她不出来，随时关得掉，记得住 ——
+    if not Q:
+        COL="()=>{const p=document.querySelector('[data-app-shell-main-pane]').getBoundingClientRect(),c=document.querySelector('.col').getBoundingClientRect();return{w:Math.round(c.width),left:Math.round(c.x-p.x),right:Math.round(p.right-c.right)}}"
+        for kind in('work','chat'):
+            mock({'kind':kind,'page':'chat','busy':False,'ask':False,'ended':'done','turns':2,'id':'a','say':'code'});start(NOMEM);w(900);narrow=g.evaluate(COL);room=g.evaluate(BOX,'.st-room')
+            if not corner():globe()
+            else:g.click('.xm-corner')
+            w(200);row('wide');w(700);z=g.evaluate(COL);t=f'{kind} 宽栏'
+            ck(z['w']==768 and abs(z['left']-z['right'])<=2,f'{t}：没放宽到 768 居中 {narrow} → {z}');ck(st()['at'] is None and not g.evaluate(SHE),f'{t}：她还在');ck(corner(),f'{t}：没有雪花键，关不掉');ck(g.evaluate(BOX,'.st-room')==room,f'{t}：房间跟着动了')
+            if shot:g.keyboard.press('Escape');w(200);g.screenshot(path=f'{shot}/wide-{kind}.png')
+            mock({'ask':True});w(900);ck(st()['at'] is None and g.evaluate("()=>{const b=document.getElementById('ok').getBoundingClientRect();return document.elementFromPoint(b.x+4,b.y+4).id}")=='ok',f'{t}：要确认时她出来了，或者按钮被挡');mock({'ask':False,'page':'home'});w(900);ck(st()['at']=='window',f'{t}：新聊天页她该在窗台');mock({'page':'chat'});w(900)
+            for W in(1920,1200,1000,760):
+                g.set_viewport_size({'width':W,'height':798});w(500);z=g.evaluate(COL);ck(z['left']>=8 and z['right']>=8 and z['w']<=768,f'{t} 窗口 {W}：出界 {z}')
+            g.set_viewport_size({'width':1408,'height':798});saved=g.evaluate("()=>JSON.stringify(__xm.status().mem)");start(saved);w(900);ck(g.evaluate(COL)['w']==768,f'{t}：重开以后没记住')
+            g.click('.xm-corner');w(200);row('wide');w(900);ck(g.evaluate(COL)==narrow and st()['at']=='window',f'{t}：关掉以后没恢复 {g.evaluate(COL)}');g.keyboard.press('Escape')
+        # 聊天长了会盖住水晶球，这时右上角要有雪花键
+        mock({'kind':'work','turns':1,'say':'short'});start(NOMEM);w(900);ck(not corner(),'聊天短，水晶球露着，不该有雪花键');mock({'turns':8,'say':'long'});w(900);ck(corner(),'水晶球被聊天盖住了，没有雪花键');mock({'turns':2})
     # —— ChatGPT 更新后标志换了：每个必须的元素，少了都要认出来；没少就不许误报 ——
     NEED=json.loads(subprocess.check_output(['node','-e',"const{ELEMENTS}=require('./app/elements.js');console.log(JSON.stringify(Object.values(ELEMENTS).filter(e=>e.need).map(e=>[e.label,e.find])))"],cwd=ROOT))
     fresh=lambda:(start(NOMEM),g.evaluate("()=>{__xm.w.health.waitMs=600}"));miss=lambda:g.evaluate("()=>__xm.status().missing")

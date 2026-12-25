@@ -37,7 +37,7 @@ globalThis.__xm = {
 
   // 你拨了某个开关
   _changed(name) {
-    if (name !== 'theme') return this.w.place(true);
+    if (name !== 'theme') return this.w.look(true);
     if (!this.switches.settings.theme) {
       this._close();
       this.switches.showCorner(true);

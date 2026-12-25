@@ -1,16 +1,17 @@
-// 三个开关：冬日主题、让她待在窗台、房间调淡。点桌上的水晶球打开。
-// 主题关掉、或者窗口太窄看不到水晶球时，右上角会有一个小雪花键代替它
-const DEFAULT_SETTINGS = { theme: true, stay: false, dim: false };
+// 四个开关：冬日主题、让她待在窗台、房间调淡、宽栏。点桌上的水晶球打开。
+// 主题关掉、水晶球看不到或者被聊天盖住时，右上角会有一个小雪花键代替它
+const DEFAULT_SETTINGS = { theme: true, stay: false, dim: false, wide: false };
 const SWITCH_ROWS = [
   { name: 'theme', label: '冬日主题' },
   { name: 'stay', label: '让她待在窗台' },
   { name: 'dim', label: '房间调淡' },
+  { name: 'wide', label: '宽栏' },
 ];
 const SNOWFLAKE = `<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
 <path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2L3.8 16.8M9.6 4.4L12 6.6l2.4-2.2M9.6 19.6L12 17.4l2.4 2.2M3.6 10.6l3.1-.9-.8-3.1M20.4 13.4l-3.1.9.8 3.1M20.4 10.6l-3.1-.9.8-3.1M3.6 13.4l3.1.9-.8 3.1"
   stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"/></svg>`;
 const MENU_WIDTH = 224;
-const MENU_HEIGHT = 124;
+const MENU_HEIGHT = 161;
 
 class Switches {
   // onChange(设置, 改了哪个)
@@ -73,7 +74,7 @@ class Switches {
     this.onChange(this.settings, name);
   }
 
-  // 主题关着时，另外两个没有意义，变灰
+  // 主题关着时，其他几个没有意义，变灰
   _paint() {
     for (const button of this.buttons) {
       const { name } = button.dataset;

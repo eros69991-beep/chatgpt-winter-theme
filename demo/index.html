@@ -614,6 +614,7 @@ const L = {
   pad: 32,                  // 文字、输入框离边多远
   gap: 14,                  // 文字离她多远
   textMax: 655,             // 文字最宽
+  textWide: 768,            // 开了宽栏，文字最宽
   textMinBig: 390,          // 文字最窄，窗口大的时候
   textMinMid: 400,          // 文字最窄，窗口中等的时候
   big: 1000,                // 剩余宽度到这么多算大：趴桌子
@@ -627,7 +628,7 @@ const L = {
 };
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 
-function layout({ W, H, side = 0, right = 0, home = false }) {
+function layout({ W, H, side = 0, right = 0, home = false, wide = false }) {
   const VR = W - right, main = VR - side;                  // VR：右边能看到哪
   const iw = Math.max(W, H * IMG);                         // iw、ih：房间图放大到多大
   const ih = iw / IMG;
@@ -668,6 +669,10 @@ function layout({ W, H, side = 0, right = 0, home = false }) {
     const { clear, right: edge } = SPOT.table;
     can.table = tier === 'big' && clear * iw + ox >= text.x + text.w && edge * iw + ox <= VR;
   }
+  if (wide) {
+    const w = Math.max(text.w, Math.min(L.textWide, main - L.pad * 2));
+    text = { x: side + (main - w) / 2, w };
+  }
   const pad = tier === 'small' ? 16 : L.pad;
   const composer = { x: side + pad, w: main - pad * 2, h: L.inputH, y: H - L.inputBottom - L.inputH };
   // 趴输入框：用文字右边剩下的空
@@ -693,10 +698,11 @@ function layout({ W, H, side = 0, right = 0, home = false }) {
     return { x: spot.x * iw + ox, y: spot.y * ih + oy, w: spot.w * iw };
   };
   const foot = tier === 'small' ? lean.h : 0;
-  return { tier, main, room: { x: ox, y: oy, w: iw, h: ih }, text, composer, can, lean, box, foot };
+  return { tier, main, wide, room: { x: ox, y: oy, w: iw, h: ih }, text, composer, can, lean, box, foot };
 }
 // 大脑说去哪，这里翻译成真正露面的位置。看不见的地方不许去。
 function resolve(l, place, waiting) {
+  if (l.wide) return null;   // 宽栏会盖住她的位置，她先不出来
   if (place === 'near') {
     if (l.can.table) return 'table';
     if (l.can.input) return 'input';

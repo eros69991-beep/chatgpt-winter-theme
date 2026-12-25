@@ -14,3 +14,5 @@ test('你平时的窗口（1440x900）三个位置都能用，收侧栏时房间
 test('文字不会窄到没法读，也不超出可见区',()=>{for(const{W,side,right,l,n}of all){A.ok(l.text.w>=Math.min(390,W-side-right-L.pad)-.01,n+' '+l.text.w);A.ok(l.text.x>=side&&l.text.x+l.text.w<=W-right,n)}});
 test('输入框始终完整可见',()=>{for(const{W,H,side,right,l,n}of all){const c=l.composer;A.ok(c.x>=side&&c.x+c.w<=W-right&&c.y+c.h<=H&&c.w>=260,n)}});
 test('连续拖窗口：从1600拖到420，她不会去看不见的地方，也不会乱跳',()=>{let last=null,flips=0;for(let W=1600;W>=420;W-=5){const l=layout({W,H:850,side:W>700?265:0});for(const p of['window','desk','near']){const r=resolve(l,p,true);A.ok(r===null||l.can[r],W+' '+p+' '+r)}const r=resolve(l,'near',true);if(r!==last){flips++;last=r}}A.ok(flips<=5,'换姿势次数 '+flips)});
+test('宽栏：聊天列放宽、居中、不出界，她哪儿都不去；房间和输入框不动',()=>{for(const{W,H,side,right,l,n}of all){const w=layout({W,H,side,right,wide:true}),R=W-right;A.ok(w.text.w>=l.text.w&&w.text.w<=L.textWide,n);A.ok(w.text.x>=side&&w.text.x+w.text.w<=R+.01,n);A.deepEqual(w.room,l.room,n);A.deepEqual(w.composer,l.composer,n);for(const p of['window','desk','near'])A.equal(resolve(w,p,true),null,n)}
+  A.equal(layout({W:1408,H:798,side:261,wide:true}).text.w,768)});

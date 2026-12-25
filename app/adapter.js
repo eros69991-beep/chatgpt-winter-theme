@@ -4,6 +4,7 @@ const TICK_MS = 300;
 const HOVER_MS = 60;          // 鼠标移动时，最多隔这么久看一次底下是不是她
 const PAGE_GAP_MS = 250;      // 换页面的中间会空一下，这么久以内不算去了别的页
 const GLOBE = { x: .307, y: .785 };   // 水晶球在房间图里的位置，占图宽、图高的比例
+const GLOBE_REACH = 36;       // 水晶球半径，像素
 const COMPOSER_HEIGHT = 118;  // 一开始还没找到输入框时，先当它有这么高
 // 位置变量（--xm-名字）挂在哪些元素上。不能挂在 <html> 上：改一次，整页的样式都要重算，发第一句时会卡一下
 const VAR_HOLDERS = {
@@ -78,13 +79,22 @@ class Winter {
     this.stage.room.append(this.globe);
   }
 
-  // 水晶球露在外面没有：没被侧边栏、输入框挡住，也没被挤出窗口
+  // 水晶球露在外面没有：没被侧边栏、输入框、聊天挡住，也没被挤出窗口
   _globeShows() {
     const { side, right, top } = this.state;
-    const { room } = this.layout;
+    const { room, text } = this.layout;
     const x = room.x + GLOBE.x * room.w;
     const y = room.y + GLOBE.y * room.h;
-    return x > side && x < innerWidth - right && y < top;
+    if (x <= side || x >= innerWidth - right || y >= top) return false;
+    const chat = findVisible(SELECT.conversation)[0]?.getBoundingClientRect();
+    const covered = chat && x > text.x - GLOBE_REACH && x < text.x + text.w && chat.top < y && chat.bottom > y;
+    return !covered;
+  }
+
+  // 水晶球点不到时，右上角的雪花键代替它。宽栏时一直在，方便关掉。资料库这些页面用不着
+  _updateCorner() {
+    const { page } = this.state;
+    this.switches.showCorner(page !== 'other' && (this.layout.wide || !this._globeShows()));
   }
 
   _listen() {
@@ -152,6 +162,7 @@ class Winter {
     this.wasAway = this.state.away;
     this.brain.tick(now);
     this.place(burst);
+    this._updateCorner();
     this.health.check(this.state, now);
     this.stage.loops.sync();   // 有的切换不发 blur（焦点原来在内嵌页面里），每次都核对一下
     updateDragon();
@@ -205,12 +216,13 @@ class Winter {
   place(burst) {
     const { page, side, right, top } = this.state;
     const { stay, dim } = this.switches.settings;
-    const key = [innerWidth, innerHeight, side, right, page, top].join();
+    const wide = this.switches.settings.wide && page === 'chat';   // 新聊天页没有聊天，不用放宽
+    const key = [innerWidth, innerHeight, side, right, page, top, wide].join();
     if (key !== this.layoutKey) {
       const first = !this.layoutKey;
       this.layoutKey = key;
-      this._arrange();
-      this.switches.showCorner(page !== 'other' && !this._globeShows());   // 资料库这些页面用不着
+      this._arrange(wide);
+      this._updateCorner();
       if (!first) burst = false;       // 拖窗口、换页面时不放雪花
     }
     const elsewhere = page === 'other';
@@ -221,9 +233,9 @@ class Winter {
     document.documentElement.dataset.xmAt = this.at || '';
   }
 
-  _arrange() {
+  _arrange(wide) {
     const { side, right, top } = this.state;
-    const l = this.layout = layout({ W: innerWidth, H: innerHeight, side, right, home: false });
+    const l = this.layout = layout({ W: innerWidth, H: innerHeight, side, right, home: false, wide });
     l.lean.y = top - l.lean.h + l.lean.w * .10;   // 胳膊正好搭在输入框上
     this.stage.place(l);
     this._setVar('tw', l.text.w + 'px');
@@ -235,7 +247,9 @@ class Winter {
   // 聊天那一列原来从哪开始。没有聊天就是 null
   _columnLeft() {
     const column = findVisible(SELECT.conversation)[0];
-    return column ? column.parentElement.getBoundingClientRect().left : null;
+    if (!column) return null;
+    const outer = column.parentElement;
+    return outer.getBoundingClientRect().left + parseFloat(getComputedStyle(outer).paddingLeft);   // “工作”里外层还有 16 的内边距
   }
 
   _setVar(name, value) {
