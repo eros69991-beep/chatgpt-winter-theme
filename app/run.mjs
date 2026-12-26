@@ -69,7 +69,6 @@ async function reconnect() {
 async function keepTheme() {
   if (outdated && !dev?.filesChanged()) return;
   outdated = false;
-  await win.followClock();
   let pasted = await win.hasTheme();
   if (dev?.filesChanged()) {
     await sleep(300);                      // 等编辑器把几个文件都存完
@@ -78,11 +77,14 @@ async function keepTheme() {
     say('文件变了，重新贴');
   }
   if (!pasted) {
-    await win.pasteTheme(readMemory());
+    const memory = readMemory();
+    await win.matchColors(memory.settings?.theme !== false);   // 先把深浅色定好再贴，免得闪一下
+    await win.pasteTheme(memory);
     say('主题贴好了');
   }
   const status = await win.readStatus();
   saveMemory(status.mem);
+  await win.matchColors(status.theme !== 'off');
   if (status.missing.length) {
     outdated = true;
     await win.fallBack(status.missing);

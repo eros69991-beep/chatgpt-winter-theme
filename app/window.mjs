@@ -40,7 +40,7 @@ export class MainWindow {
     this.session = null;      // 和窗口的连接，窗口关了就是 null
     this.world = null;        // 页面里那个单独的环境，刷新以后要重新建
     this.sentAt = new Map();  // 图名 → 传过去的那版是什么时候改的
-    this.isDark = null;
+    this.isDark = null;       // 替系统指定的深浅色，没指定就是 null
   }
 
   // 接上主窗口。窗口没开就返回 false，不算出错
@@ -107,17 +107,34 @@ export class MainWindow {
     }
   }
 
-  removeTheme() { return this.run('__xm.stop()'); }
-  fallBack(missing) { return this.run(`__xm.fallBack(${JSON.stringify(missing)})`); }
+  // 拆主题时，深浅色也要还给系统
+  async removeTheme() {
+    try { await this.run('__xm.stop()'); } finally { await this._followSystem(); }
+  }
+
+  async fallBack(missing) {
+    await this.run(`__xm.fallBack(${JSON.stringify(missing)})`);
+    await this._followSystem();
+  }
+
   readStatus() { return this.run('__xm.status()'); }
 
+  // 主题在，深浅色就跟着时间走；主题关了，就还给系统
+  matchColors(themed) { return themed ? this._followClock() : this._followSystem(); }
+
   // ChatGPT 的外观设成“跟随系统”时，它自己也会跟着变，字的颜色就对得上
-  async followClock() {
+  async _followClock() {
     const hour = new Date().getHours();
     const isDark = hour < DAY.from || hour >= DAY.to;
     if (isDark === this.isDark) return;
     this.isDark = isDark;
     const features = [{ name: 'prefers-color-scheme', value: isDark ? 'dark' : 'light' }];
     await this._send('Emulation.setEmulatedMedia', { features });
+  }
+
+  async _followSystem() {
+    if (this.isDark === null) return;   // 没指定过，或者已经还了
+    await this._send('Emulation.setEmulatedMedia', { features: [] });
+    this.isDark = null;
   }
 }
