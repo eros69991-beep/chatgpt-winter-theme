@@ -62,7 +62,8 @@ const ELEMENTS = {
   turnRow: { label: '一问一答的外层', find: '[data-virtualized-turn]' },
   messagePart: { label: '一段消息', find: '[data-content-search-unit-key]' },
   userAnchor: { label: '你的消息外层', find: '[data-local-conversation-user-anchor]' },
-  userBubble: { label: '你的消息', find: '[data-user-message-bubble]', need: 'message' },
+  // 不能写 need：只发图片、没打字时，ChatGPT 不画这个气泡
+  userBubble: { label: '你的消息', find: '[data-user-message-bubble]' },
   finalReply: { label: '正式回复', find: '[data-final-response],[data-local-conversation-final-assistant]' },
   notice: { label: '出错时的提示卡片', find: 'aside,[role=alert]' },
   chatReply: { label: '“聊天”里的回复', find: '[data-chatgpt-assistant-response]' },
